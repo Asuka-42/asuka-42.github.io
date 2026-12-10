@@ -13,17 +13,18 @@
    COLOUR paper white, warm ink, sand panels; pencil gradient orange, red, violet, blue as the one accent family
    TYPE Michroma (wide, Dune-like) for display + system sans (PingFang / YaHei) for Chinese and body
    LAYOUT framed page; header cells; full-width drawing; giant headline; index list; projects as drawing + notes; stacks under 760px */
-:root{color-scheme:light;--paper:#f8f6f1;--bg:#f8f6f1;--room:#f8f6f1;--sand:#efe7da;--ink:#1d1915;--mute:#6b645b;--line:#d8cfc1;--acc:#e0482f;--grad:linear-gradient(90deg,#f0782a,#e23a4b 35%,#9a3fb0 62%,#3d7fd9 85%,#39b8d8)}
+:root{color-scheme:light;--paper:#f8f6f1;--bg:#f8f6f1;--room:#f8f6f1;--sand:#efe7da;--ink:#1d1915;--mute:#6b645b;--line:#d8cfc1;--acc:#e0482f;--grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42 0 0 0 0 .37 0 0 0 0 .3 0 0 0 .11 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");--grad:linear-gradient(90deg,#f0782a,#e23a4b 35%,#9a3fb0 62%,#3d7fd9 85%,#39b8d8)}
 :root:not([data-lang=en]) .en{display:none}:root[data-lang=en] .zh{display:none}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:64px;scroll-behavior:smooth;background:var(--paper)}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "PingFang SC","Microsoft YaHei","Helvetica Neue",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--paper) var(--grain);color:var(--ink);font:16px/1.7 "PingFang SC","Microsoft YaHei","Helvetica Neue",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Michroma","PingFang SC","Microsoft YaHei",sans-serif;font-weight:400;line-height:1.15;letter-spacing:-.01em;text-wrap:balance;margin:0}
 a{color:inherit}
 .frame{margin:0 clamp(6px,1.2vw,18px);border-left:1px solid var(--ink);border-right:1px solid var(--ink);min-height:100vh}
 .pad{padding-left:clamp(16px,3vw,44px);padding-right:clamp(16px,3vw,44px)}
 .rule{border-top:1px solid var(--ink)}
 .gt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pt{filter:url(#ptext)}
 a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -32,13 +33,30 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="pg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="420" y2="280"><stop offset="0" stop-color="#f0782a"/><stop offset=".35" stop-color="#e23a4b"/><stop offset=".62" stop-color="#9a3fb0"/><stop offset=".85" stop-color="#3d7fd9"/><stop offset="1" stop-color="#39b8d8"/></linearGradient>
-    <filter id="pen" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter>
+    <filter id="pen" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="n1"/>
+      <feDisplacementMap in="SourceGraphic" in2="n1" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="d1"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="9" result="n2"/>
+      <feDisplacementMap in="SourceGraphic" in2="n2" scale="6" xChannelSelector="G" yChannelSelector="R" result="d2"/>
+      <feColorMatrix in="d2" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .45 0" result="d2f"/>
+      <feMerge result="m"><feMergeNode in="d2f"/><feMergeNode in="d1"/></feMerge>
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="1" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.4 0 0 0 -1.2" result="gm"/>
+      <feComposite in="m" in2="gm" operator="in"/>
+    </filter>
+    <filter id="ptext" x="-2%" y="-10%" width="104%" height="120%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="6" result="g"/>
+      <feDisplacementMap in="SourceGraphic" in2="g" scale="2.2" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="2" result="g2"/>
+      <feColorMatrix in="g2" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 -.85" result="gm"/>
+      <feComposite in="d" in2="gm" operator="in"/>
+    </filter>
   </defs>
 </svg>
 <div class="frame">
 
 <style>
-.hd{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;background:var(--paper);border-bottom:1px solid var(--ink)}
+.hd{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;background:var(--paper) var(--grain);border-bottom:1px solid var(--ink)}
 .hd>*{display:flex;align-items:center;min-height:52px;padding:0 16px;border-left:1px solid var(--ink)}
 .hd>*:first-child{border-left:0}
 .mark{gap:12px;text-decoration:none;font:400 13px "Michroma",sans-serif;white-space:nowrap}
@@ -68,12 +86,10 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 
 <style>
 .hero{position:relative;height:clamp(360px,58vh,620px);border-bottom:1px solid var(--ink);overflow:hidden}
-.hero>svg{position:absolute;inset:0;width:100%;height:100%}
-.dune{stroke-dasharray:1;stroke-dashoffset:0;animation:draw 2.2s cubic-bezier(.3,.6,.3,1) both}
-@keyframes draw{from{stroke-dashoffset:1}}
-.coord{position:absolute;left:clamp(16px,3vw,44px);bottom:14px;font-size:13px;color:var(--mute);background:var(--paper);padding:2px 6px}
+.hero>canvas{position:absolute;inset:0;width:100%;height:100%}
+.coord{position:absolute;left:clamp(16px,3vw,44px);bottom:14px;font-size:13px;color:var(--mute);background:var(--paper) var(--grain);padding:2px 6px}
 </style>
-<section class="hero" id="top" aria-label="Pencil drawing of a desert with a monolith"><svg id="hero"></svg><span class="coord"><span class="zh">示意：沙丘、白盒方碑与关键路径</span><span class="en">Sketch: dunes, a whitebox monolith and the critical path</span></span></section>
+<section class="hero" id="top" aria-label="Pencil drawing of a desert with a monolith"><canvas id="hero"></canvas><span class="coord"><span class="zh">示意：沙丘、白盒方碑与关键路径</span><span class="en">Sketch: dunes, a whitebox monolith and the critical path</span></span></section>
 
 <style>
 .strip{height:18px;border-bottom:1px solid var(--ink);background:repeating-linear-gradient(115deg,transparent 0 5px,rgba(29,25,21,.28) 5px 6px)}
@@ -92,7 +108,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 @media(max-width:860px){.intro{grid-template-columns:minmax(0,1fr)}.intro>div{border-left:0;border-top:1px solid var(--ink)}.intro>div:first-child{border-top:0}.facts{grid-template-columns:repeat(3,minmax(0,1fr))}.facts b{font-size:17px}}
 </style>
 <div class="strip"></div>
-<div class="big pad"><h1 id="fit" class="gt">LEVEL <i>✦</i> DESIGNER</h1></div>
+<div class="big pad"><h1 id="fit" class="gt pt">LEVEL ✦ DESIGNER</h1></div>
 <section class="intro">
   <div><div class="name">陈天雨<small>TIANYU CHEN</small></div></div>
   <div><p><span class="zh">我做 3D 关卡白盒：从参考调研、平面布局草图，到在 UE5 里搭出可玩的空间，用动线和节奏讲故事。也在休闲手游里搭过 400 多个关卡，并独立做过 Unity 游戏和桌游。</span><span class="en">I build 3D level whiteboxes: from reference research and 2D layout sketches to playable spaces in UE5, telling story through flow and pacing. I've also built 400+ levels for a casual mobile game, and made Unity games and a board game solo.</span></p></div>
@@ -125,7 +141,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 
 <style>
 .proj{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);padding:clamp(28px,4vw,52px) clamp(16px,3vw,44px);border-bottom:1px solid var(--line);align-items:start}
-.proj .fig{background:var(--paper);border:1px solid var(--ink);aspect-ratio:3/2;display:grid;place-items:center;padding:14px;color:var(--ink);position:relative}
+.proj .fig{background:transparent;border:1px solid var(--ink);aspect-ratio:3/2;display:grid;place-items:center;padding:14px;color:var(--ink);position:relative}
 .proj .fig svg{width:100%;height:100%;display:block;filter:url(#pen)}
 .proj .fig svg [stroke="currentColor"]{stroke:url(#pg)}
 .proj .fig svg [fill="currentColor"]{fill:url(#pg)}
@@ -406,8 +422,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 <style>
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,680px) minmax(0,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin-top:clamp(28px,4vw,56px)}
 .side{position:relative;min-height:200px}
-.side svg{position:absolute;inset:0;width:100%;height:100%}
-.col{background:var(--sand);border-left:1px solid var(--ink);border-right:1px solid var(--ink)}
+.side svg{position:absolute;inset:0;width:100%;height:100%;filter:url(#pen)}
+.col{background:var(--sand) var(--grain);border-left:1px solid var(--ink);border-right:1px solid var(--ink)}
 .lab{background:var(--ink);color:var(--paper);text-align:center;font:400 11px/1 "Michroma",sans-serif;letter-spacing:.2em;padding:7px 0}
 .col .in{padding:clamp(22px,3.4vw,44px)}
 .col h2{font-size:clamp(24px,3vw,36px);margin-bottom:18px}
@@ -455,7 +471,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 @media(max-width:600px){.links{grid-template-columns:minmax(0,1fr)}.links>*:nth-child(2n){padding-left:0;border-left:0}}
 </style>
 <section class="contact pad" id="contact">
-  <div class="big2"><div id="fit2" class="gt">LET'S BUILD LEVELS</div></div>
+  <div class="big2"><div id="fit2" class="gt pt">LET'S BUILD LEVELS</div></div>
   <div class="links">
     <div><span><span class="zh">邮箱</span><span class="en">Email</span></span><span class="v"><span class="zh">待补充</span><span class="en">To be added</span></span></div>
     <a href="https://asuka-42.github.io" target="_blank" rel="noopener"><span><span class="zh">作品集网址</span><span class="en">This portfolio</span></span><span class="v">asuka-42.github.io</span></a>
@@ -487,33 +503,63 @@ function renderIdx(){const en=root.dataset.lang==='en';idx.innerHTML=projects.ma
 
 const hs=document.getElementById('hero');
 const GRAD=w=>`<stop offset="0" stop-color="#f0782a"/><stop offset=".35" stop-color="#e23a4b"/><stop offset=".62" stop-color="#9a3fb0"/><stop offset=".85" stop-color="#3d7fd9"/><stop offset="1" stop-color="#39b8d8"/>`;
-let lastW=0;
+let lastW=0,grainTile=null;
+function makeGrain(){const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),im=g.createImageData(160,160);let s=97;const r=()=>(s=s*16807%2147483647)/2147483647;
+  for(let i=0;i<im.data.length;i+=4){const v=r();im.data[i+3]=v<.42?Math.round(150+r()*105):Math.round(r()*40)}g.putImageData(im,0,0);return c}
 function drawHero(){
-  const W=hs.clientWidth,H=hs.clientHeight;if(!W||!H||Math.abs(W-lastW)<2&&hs.childNodes.length)return;lastW=W;
+  const W=hs.clientWidth,H=hs.clientHeight;if(!W||!H||Math.abs(W-lastW)<2)return;lastW=W;
+  const dpr=Math.min(2,window.devicePixelRatio||1);hs.width=Math.round(W*dpr);hs.height=Math.round(H*dpr);
+  const c=hs.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);c.lineCap='round';c.lineJoin='round';
   let seed=11;const r=()=>(seed=seed*16807%2147483647)/2147483647;
   const narrow=W<600,hz=H*.38,N=narrow?28:42;
-  const f=(x,t)=>Math.sin(x*.0042+t*2.1)*1+Math.sin(x*.0107-t*3.3)*.55+Math.sin(x*.023+t*5.2)*.22;
+  const gr=c.createLinearGradient(0,0,W,H*.5);[[0,'#f0782a'],[.35,'#e23a4b'],[.62,'#9a3fb0'],[.85,'#3d7fd9'],[1,'#39b8d8']].forEach(([o,col])=>gr.addColorStop(o,col));
+  const f=(x,t)=>Math.sin(x*.0042+t*2.1)+Math.sin(x*.0107-t*3.3)*.55+Math.sin(x*.023+t*5.2)*.22;
   const yAt=(x,t)=>hz+Math.pow(t,1.7)*(H-hz+12)+f(x,t)*(4+t*H*.085);
-  let o=`<defs><linearGradient id="hg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="${H*.5}">${GRAD()}</linearGradient><pattern id="hh" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(70)"><line x1="0" y1="0" x2="0" y2="4" stroke="url(#hg)" stroke-width=".9"/></pattern></defs>`;
-  let sky='';for(let i=0;i<(narrow?70:150);i++){const x=r()*W*.6,y=r()*hz*.85,l=8+r()*24;sky+=`M${x.toFixed(1)} ${y.toFixed(1)}l${l.toFixed(1)} ${(-l*.5).toFixed(1)}`}
-  o+=`<path d="${sky}" stroke="url(#hg)" stroke-width=".7" opacity=".32" fill="none"/>`;
-  const R=Math.min(W,H)*.075;
-  o+=`<g fill="none" stroke="url(#hg)" opacity=".75"><circle cx="${W*(narrow?.3:.8)}" cy="${hz*.44}" r="${R}" stroke-width="1.2"/><circle cx="${W*(narrow?.3:.8)+R*1.9}" cy="${hz*.44+R*.7}" r="${R*.36}" stroke-width="1"/></g>`;
-  let lines='';const step=narrow?8:10;
-  for(let k=0;k<N;k++){const t=k/(N-1);let d='';for(let x=-10;x<=W+10;x+=step){const y=yAt(x,t)+(r()-.5)*.9;d+=(x<0?'M':'L')+x.toFixed(0)+' '+y.toFixed(1)}
-    lines+=`<path class="dune" pathLength="1" style="animation-delay:${(k*.035).toFixed(2)}s" d="${d}" stroke-width="${(.6+t*1.1).toFixed(2)}" opacity="${(.3+.6*t).toFixed(2)}"/>`}
-  o+=`<g fill="none" stroke="url(#hg)" stroke-linecap="round">${lines}</g>`;
+  // one pencil stroke: two passes, pressure varies, occasional lifts
+  function pencil(pts,w,a,style){
+    c.strokeStyle=style||gr;
+    for(let pass=0;pass<2;pass++){
+      const ox=(r()-.5)*1.4,oy=(r()-.5)*1.4,pa=pass?a*.55:a;
+      let pr=.6+r()*.5;
+      for(let i=1;i<pts.length;i++){
+        pr+= (r()-.5)*.25;pr=Math.max(.35,Math.min(1.15,pr));
+        if(r()<.015)continue;
+        c.globalAlpha=pa*(.55+.45*r());c.lineWidth=w*pr;
+        c.beginPath();c.moveTo(pts[i-1][0]+ox+(r()-.5)*.5,pts[i-1][1]+oy+(r()-.5)*.5);c.lineTo(pts[i][0]+ox+(r()-.5)*.5,pts[i][1]+oy+(r()-.5)*.5);c.stroke();
+      }
+    }
+    c.globalAlpha=1;
+  }
+  const seg=(x1,y1,x2,y2,n=8)=>{const p=[];for(let i=0;i<=n;i++){const k=i/n;p.push([x1+(x2-x1)*k+(r()-.5)*.8,y1+(y2-y1)*k+(r()-.5)*.8])}return p};
+  // sky hatching
+  for(let i=0;i<(narrow?80:170);i++){const x=r()*W*.62,y=r()*hz*.85,l=8+r()*26;pencil(seg(x,y,x+l,y-l*.5,3),.9,.28)}
+  // moons, drawn twice like a sketch
+  const R=Math.min(W,H)*.075,mxm=W*(narrow?.3:.8),mym=hz*.44;
+  [[mxm,mym,R,1.3],[mxm+R*1.9,mym+R*.7,R*.36,1.1]].forEach(([x,y,rr,w])=>{for(let k=0;k<2;k++){const p=[],st=r()*6.3,rad=rr*(1+(r()-.5)*.05);for(let a=0;a<=6.6;a+=.12)p.push([x+Math.cos(a+st)*rad,y+Math.sin(a+st)*rad]);pencil(p,w,.7)}});
+  // dune contours
+  const step=narrow?7:9;
+  for(let k=0;k<N;k++){const t=k/(N-1),p=[];for(let x=-10;x<=W+10;x+=step)p.push([x,yAt(x,t)+(r()-.5)*.8]);pencil(p,.7+t*1.3,.35+.6*t)}
+  // monolith: erase behind it, then outline and hatch
   const mx=W*(narrow?.68:.64),tb=.36,mw=Math.max(28,W*.04),yb=yAt(mx,tb)+2,mh=Math.min(H*.36,yb-H*.12),dp=mw*.42;
   const x0=mx-mw/2,x1=mx+mw/2,yt=yb-mh;
-  o+=`<path d="M${x0} ${yb}L${x0-W*.2} ${yb+8}L${x0-W*.19} ${yb+14}L${x1} ${yb+3}z" fill="url(#hh)" opacity=".6"/>`;
-  o+=`<path d="M${x1} ${yt}l${dp} ${-dp*.45}V${yb-dp*.45}L${x1} ${yb}z" fill="var(--paper)" stroke="url(#hg)" stroke-width="1.3"/><path d="M${x1} ${yt}l${dp} ${-dp*.45}V${yb-dp*.45}L${x1} ${yb}z" fill="url(#hh)"/>`;
-  o+=`<path d="M${x0} ${yt}l${dp} ${-dp*.45}H${x1+dp}L${x1} ${yt}z" fill="var(--paper)" stroke="url(#hg)" stroke-width="1.3"/>`;
-  o+=`<rect x="${x0}" y="${yt}" width="${mw}" height="${mh}" fill="var(--paper)" stroke="url(#hg)" stroke-width="1.6"/>`;
-  const fx=x0-mw*1.7,fy=yAt(fx,tb)+2,s=Math.max(.8,H/520);
-  o+=`<g stroke="var(--ink)" stroke-width="1.2" fill="none" stroke-linecap="round"><circle cx="${fx}" cy="${fy-15*s}" r="${2.2*s}" fill="var(--ink)"/><path d="M${fx} ${fy-12.5*s}v${7*s}M${fx} ${fy-5.5*s}l${-2*s} ${5.5*s}M${fx} ${fy-5.5*s}l${2*s} ${5.5*s}M${fx} ${fy-10*s}l${-2.4*s} ${4*s}M${fx} ${fy-10*s}l${2.4*s} ${3.6*s}"/><path d="M${fx+2} ${fy+.5}l${-W*.05} 3" stroke-width="2" opacity=".35"/></g>`;
-  const sx=W*(narrow?.12:.22),sy=H-4;
-  o+=`<path d="M${sx} ${sy}C${sx+W*.08} ${H*.86},${fx-W*.16} ${fy+H*.16},${fx-6} ${fy+1}" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="2 7" stroke-linecap="round"/>`;
-  hs.innerHTML=o;
+  c.save();c.globalCompositeOperation='destination-out';c.beginPath();c.moveTo(x0,yb);c.lineTo(x0,yt);c.lineTo(x0+dp,yt-dp*.45);c.lineTo(x1+dp,yt-dp*.45);c.lineTo(x1+dp,yb-dp*.45);c.lineTo(x1,yb);c.closePath();c.fill();c.restore();
+  // long shadow hatching on the sand
+  for(let i=0;i<26;i++){const k=i/25,sx=x0-k*W*.19,sy=yb+3+k*7;pencil(seg(sx,sy-3,sx+mw*.9*(1-k*.6),sy-1,3),.8,.4)}
+  // side face hatching
+  for(let x=x1+3;x<x1+dp-1;x+=3.2){const kk=(x-x1)/dp;pencil(seg(x,yt-dp*.45*kk+2,x,yb-dp*.45*kk-2,10),.8,.55)}
+  const L=(a,b,cc,d,w=1.5)=>pencil(seg(a-(cc-a)*.04,b-(d-b)*.04,cc+(cc-a)*.04,d+(d-b)*.04,14),w,.95);
+  L(x0,yt,x0,yb);L(x1,yt,x1,yb);L(x0,yt,x1,yt);L(x0,yb,x1,yb);L(x0,yt,x0+dp,yt-dp*.45,1.2);L(x1,yt,x1+dp,yt-dp*.45,1.2);L(x0+dp,yt-dp*.45,x1+dp,yt-dp*.45,1.2);L(x1+dp,yt-dp*.45,x1+dp,yb-dp*.45,1.2);L(x1,yb,x1+dp,yb-dp*.45,1.2);
+  // tiny figure in graphite
+  const fx=x0-mw*1.7,fy=yAt(fx,tb)+2,s=Math.max(.8,H/520),ink='#2a241f';
+  c.fillStyle=ink;c.globalAlpha=.9;c.beginPath();c.arc(fx,fy-15*s,2.2*s,0,7);c.fill();c.globalAlpha=1;
+  pencil(seg(fx,fy-12.5*s,fx,fy-5.5*s,4),1.3,.95,ink);pencil(seg(fx,fy-5.5*s,fx-2*s,fy,3),1.2,.95,ink);pencil(seg(fx,fy-5.5*s,fx+2*s,fy,3),1.2,.95,ink);
+  pencil(seg(fx,fy-10*s,fx-2.4*s,fy-6*s,3),1.1,.9,ink);pencil(seg(fx,fy-10*s,fx+2.4*s,fy-6.4*s,3),1.1,.9,ink);pencil(seg(fx+2,fy+.5,fx-W*.05,fy+3.5,6),1.8,.3,ink);
+  // critical path: dotted pencil marks
+  const sx=W*(narrow?.12:.22),sy=H-4,ex=fx-6,ey=fy+1,c1=[sx+W*.08,H*.86],c2=[fx-W*.16,fy+H*.16];
+  for(let i=0;i<=46;i++){const u=i/46,v=1-u,x=v*v*v*sx+3*v*v*u*c1[0]+3*v*u*u*c2[0]+u*u*u*ex,y=v*v*v*sy+3*v*v*u*c1[1]+3*v*u*u*c2[1]+u*u*u*ey;pencil(seg(x,y,x+2.2,y-.8,2),1.8,.85,'#e0482f')}
+  // paper tooth: erode everything with grain
+  if(!grainTile)grainTile=makeGrain();
+  c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='destination-out';c.globalAlpha=.55;c.fillStyle=c.createPattern(grainTile,'repeat');c.fillRect(0,0,hs.width,hs.height);c.restore();
 }
 const roH=new ResizeObserver(drawHero);roH.observe(hs);
 
