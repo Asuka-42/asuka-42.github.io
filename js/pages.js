@@ -16,7 +16,7 @@
   }
   const isText = v => typeof v === 'string' || (v && v.en && !Array.isArray(v.en));
   function content(v, p, label) {
-    if (!v) return ''; if (isText(v)) return para(v); let h = v.text ? para(v.text) : ''; const alt = t(p.name) + ', ' + t(label), sk = v.image && v.image === p.image && p.image.includes('sketch-');
+    if (!v) return ''; if (isText(v)) return para(v); let h = v.text ? para(v.text) : ''; if (v.paras) h += v.paras.map(para).join(''); if (v.terms) h += `<dl class="terms">${v.terms.map(([b, x]) => `<dt>${esc(t(b))}</dt><dd>${esc(t(x))}</dd>`).join('')}</dl>`; const alt = t(p.name) + ', ' + t(label), sk = v.image && v.image === p.image && p.image.includes('sketch-');
     if (v.list) h += `<ul class="pts">${v.list.map(x => `<li>${esc(t(x))}</li>`).join('')}</ul>`;
     if (v.steps) h += `<ol class="walk">${v.steps.map(x => `<li>${esc(t(x))}</li>`).join('')}</ol>`;
     if (v.beats) h += beats(v.beats);
@@ -24,12 +24,12 @@
     if (v.image) h += `<figure>${img(v.image, alt)}${sk ? `<figcaption>${esc(t(p.caption))}</figcaption>` : ''}</figure>`;
     if (v.images) h += `<div class="pics c${v.images.length === 1 ? 1 : v.cols || 2}${v.big ? ' big' : ''}">${v.images.map(m => `<figure class="${m.wide ? 'wide' : ''}">${img(m.src, m.cap ? t(m.cap) : alt)}${m.cap ? `<figcaption>${esc(t(m.cap))}</figcaption>` : ''}</figure>`).join('')}</div>`;
     if (v.note) h += `<p class="cap2">${esc(t(v.note))}</p>`;
-    if (v.link) h += `<p><a class="ext" href="${v.link.url}">${esc(t(v.link.label))} <i aria-hidden="true">↗</i></a></p>`;
+    if (v.link) h += `<p><a class="ext" href="${v.link.url}">${esc(t(v.link.label))} <i class="ar" aria-hidden="true"></i></a></p>`;
     return h;
   }
   function video(v, p) {
     if (!v) return ''; const o = typeof v === 'string' ? { url: v } : v, tail = [o.where, o.length].filter(Boolean).join(', ');
-    return `<a class="play" href="${o.url}">${o.poster ? `<span class="pp"><img src="${o.poster}" alt="" loading="lazy"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 4l48 26l-48 26z"/></svg></span>` : ''}<span class="ext">${esc(t(U.video))} <i aria-hidden="true">↗</i></span>${tail ? `<small>${esc(tail)}</small>` : ''}</a>`;
+    return `<a class="play" href="${o.url}">${o.poster ? `<span class="pp"><img src="${o.poster}" alt="" loading="lazy"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 4l48 26l-48 26z"/></svg></span>` : ''}<span class="ext">${esc(t(U.video))} <i class="ar" aria-hidden="true"></i></span>${tail ? `<small>${esc(tail)}</small>` : ''}</a>`;
   }
   function project(p) {
     const i = S.projects.indexOf(p), nx = S.projects[(i + 1) % S.projects.length], q = p.sections || {}, hide = p.hide || [], later = [];

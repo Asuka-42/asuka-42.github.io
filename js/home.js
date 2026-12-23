@@ -18,13 +18,16 @@
   })();
 
   /* ---------- words ---------- */
+  const HIT = { disc: [290, 412, 146, 118], cart1: [238, 366, 80, 158], cart2: [148, 412, 104, 134], quill: [690, 326, 96, 222], face: [1140, 318, 176, 138], book: [690, 548, 560, 190] };
+  // where the ring of each label sits: on the edge of the thing it belongs to
+  const TAG = { disc: [423, 436], cart1: [305, 363], cart2: [155, 413], face: [1291, 340], book: [793, 712] }, wide = {};
   const ROWS = [];                         // the lines of the Work list, from top to bottom
   function words() {
     doc.lang = lang === 'zh' ? 'zh-CN' : 'en'; document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(U[e.dataset.t]); }); document.querySelectorAll('[data-lang]').forEach(b => { b.textContent = T(U.other); b.lang = lang === 'zh' ? 'en' : 'zh-CN'; });
-    hint.textContent = G && G.tall ? T(U.pan) : ''; const part = k => S.groups.find(g => g.id === S.desk[k].group);
-    const name = { disc: playing ? U.stop : U.play, face: U.face, book: U.book, cart1: part('cart1').name, cart2: part('cart2').name };
-    for (const k in name) { const b = $('#t-' + k); b.querySelector('span').textContent = T(name[k]); }
-    $('#t-cart1').href = '#' + part('cart1').hash; $('#t-cart2').href = '#' + part('cart2').hash;
+    const part = k => S.groups.find(g => g.id === S.desk[k].group);
+    const name = { disc: playing ? U.stop : U.play, face: U.face, book: U.book, cart1: U.projects, cart2: part('cart2').name };
+    for (const k in wide) delete wide[k]; for (const k in name) { const b = $('#t-' + k); b.querySelector('span').textContent = T(name[k]); }
+    if (G && G.tall) sizes(); $('#t-cart1').href = '#' + part('cart1').hash; $('#t-cart2').href = '#' + part('cart2').hash;
     now.textContent = playing ? `${T(U.playing)}: ${T(S.music.title)}` : '';
     $('#links').innerHTML = `<li>${S.email ? `<a href="mailto:${S.email}">${S.email}</a>` : `<span class="tba">${T(U.emailTba)}</span>`}</li>` + S.links.map(l => `<li><a href="${l.url}">${l.label}</a></li>`).join('');
     ROWS.length = 0; const row = (id, k) => { const p = S.projects.find(q => q.id === id), i = ROWS.push(p) - 1; return `<li><a href="#work-${p.id}" data-i="${i}"><span class="n">${String(k + 1).padStart(2, '0')}</span><b>${window.esc(T(p.name))}</b><span class="k">${window.esc(T(p.kind))}</span><span class="w">${window.esc(T(p.when))}</span></a></li>`; };
@@ -32,10 +35,13 @@
     if (book) book.fill(); window.Me.words();
   }
 
+  // an upright screen leaves room beside the rope for the longest name
+  function sizes() { const w = k => $('#t-' + k).querySelector('span').offsetWidth; G.fig.lab = Math.max(w('cart1'), w('cart2'), w('disc')) - 9; G.fig.book = w('book'); G.fig.layout(); pin.style.setProperty('--tip', G.fig.spots().book.tag[0] + 'px'); dirty = 3; }
+
   /* ---------- state of every object ---------- */
   const st = { dawn: 0, warm: 0, pt: [.5, .5], time: 0, seed: 0, wet: -1, quill: 0, wipe: [0, 0, 0, 0], leaves: [], clear: false, boil: { title: 0, face: 0, robe: 0 }, disc: { a: 0, v: 0, up: 0, w: 0, y: 0, rot: 0, size: 1, on: 0 }, cart1: { up: 0, w: 0, y: 0, rot: 0, size: 1, on: 0 }, cart2: { up: 0, w: 0, y: 0, rot: 0, size: 1, on: 0 }, line: { a: 0, drop: 1, b: 0, tail: 0 },
     p: { robe: 0, face: 0, quill: 0, disc: 0, cart1: 0, cart2: 0, title: 0 }, sheet: { on: 0, cover: 0, ink: 0, route: 0, frame: 0, mix: 0, rect: { x: 0, y: 0, w: 1, h: 1 } } };
-  const over = {}; let hov = null, lineA = 0, idle = 0, turnOf = 0, titleHover = 0, ready = false, introT = -1, introOver = false, dirty = 3, playing = false, tS = 0, poke = {}, fpos = 0, bookHover = 0, inkRun = 0, sweep = -1, face = { x: .5, y: .5, k: 0 };
+  const over = {}; let hov = null, held2 = null, lineA = 0, idle = 0, turnOf = 0, titleHover = 0, ready = false, introT = -1, introOver = false, dirty = 3, playing = false, tS = 0, poke = {}, fpos = 0, bookHover = 0, inkRun = 0, sweep = -1, face = { x: .5, y: .5, k: 0 };
   const near = (v, to, rate, dt) => Math.abs(to - v) < .0008 ? to : v + (to - v) * (1 - Math.exp(-dt * rate));
 
   /* ---------- the record ---------- */
@@ -44,24 +50,38 @@
 
   /* ---------- pointer ---------- */
   document.querySelectorAll('.thing').forEach(b => {
-    const k = b.id === 't-quill' ? 'book' : b.id.slice(2), on = () => { hov = k; over[k] = true; b.classList.add('on'); doc.classList.add('touched'); if (k === 'book') flutter(3); dirty = 3; }, off = () => { over[k] = false; if (hov === k) hov = null; b.classList.remove('on'); dirty = 3; };
+    const k = b.id === 't-quill' ? 'book' : b.id.slice(2), on = () => { if (G && G.tall && hov !== k && k in G.fig.things && introOver && !window.CALM && !held2) G.fig.touch(k); hov = k; over[k] = true; b.classList.add('on'); doc.classList.add('touched'); if (k === 'book') flutter(3); dirty = 3; }, off = () => { over[k] = false; if (hov === k) hov = null; b.classList.remove('on'); dirty = 3; };
     b.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') on(); }); b.addEventListener('pointerleave', off); b.addEventListener('focus', () => { if (b.matches(':focus-visible')) on(); }); b.addEventListener('blur', off);
   });
   $('#t-disc').addEventListener('click', toggleMusic); ['#t-book', '#t-quill'].forEach(q => $(q).addEventListener('click', () => ride(BOOKT)));
   pin.addEventListener('pointermove', e => {
-    if (!G) return; const r = canvas.getBoundingClientRect(), a = G.at(0, 0), x = (e.clientX - r.left - a[0]) / a[2] / G.PW, y = (e.clientY - r.top - a[1]) / a[2] / G.PH; st.pt = [x, y]; over.any = e.pointerType !== 'touch';
+    if (!G) return; if (G.tall) { const r = canvas.getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top, u = G.fig.uv(X, Y), q = G.titleQuad(); st.pt = u.pt; over.any = e.pointerType !== 'touch'; over.title = over.any && X > q[0][0] && X < q[1][0] && Y > q[0][1] && Y < q[2][1] && tS < .3; if (over.face) { face.x = mix(face.x, clamp(u.face[0], .1, .9), .35); face.y = mix(face.y, clamp(u.face[1], .1, .9), .35); } dirty = 2; return; }
+    const r = canvas.getBoundingClientRect(), a = G.at(0, 0), x = (e.clientX - r.left - a[0]) / a[2] / G.PW, y = (e.clientY - r.top - a[1]) / a[2] / G.PH; st.pt = [x, y]; over.any = e.pointerType !== 'touch';
     const q = G.titleQuad(), X = e.clientX - r.left, Y = e.clientY - r.top, c = [(q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2]; const slope = 0; over.title = e.pointerType !== 'touch' && X > q[0][0] && X < q[1][0] && Math.abs(Y - c[1] - slope) < (q[2][1] - q[0][1]) * .5 && tS < .3;
     const F = G.LAYERS.face, fx = (x * G.PW - F[0]) / F[2], fy = (y * G.PH - F[1]) / F[3]; if (over.face) { face.x = mix(face.x, clamp(fx, .1, .9), .35); face.y = mix(face.y, clamp(fy, .1, .9), .35); } dirty = 2;
   });
   pin.addEventListener('pointerleave', () => { over.any = over.title = false; dirty = 3; });
-  // on a phone the desk is wider than the screen: drag it sideways
-  let pan = null; pin.addEventListener('pointerdown', e => { if (G && G.slack > 30 && tS < .3) pan = { x: e.clientX, p: G.cam.pan, id: e.pointerId }; }); addEventListener('pointermove', e => { if (pan) { const lo = -G.slack - G.ox0, hi = -G.ox0; G.cam.pan = clamp(pan.p + e.clientX - pan.x, lo, hi); if (Math.abs(e.clientX - pan.x) > 12) doc.classList.add('touched'); dirty = 3; } }); ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { pan = null; }));
+  // a window that is a little too narrow for the desk: drag it sideways
+  let pan = null; pin.addEventListener('pointerdown', e => { if (G && !G.tall && G.slack > 30 && tS < .3) pan = { x: e.clientX, p: G.cam.pan, id: e.pointerId }; }); addEventListener('pointermove', e => { if (pan) { const lo = -G.slack - G.ox0, hi = -G.ox0; G.cam.pan = clamp(pan.p + e.clientX - pan.x, lo, hi); if (Math.abs(e.clientX - pan.x) > 12) doc.classList.add('touched'); dirty = 3; } }); ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { pan = null; }));
+  // upright: a pull to the side turns the things on the rope. A pull is not a click, so the thing does not open
+  let pulled = false, leave = 0; const spot = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  pin.addEventListener('pointerdown', e => { pulled = false; if (G && G.tall && introOver && tS < .2 && !window.CALM && e.button === 0 && G.fig.grab(...spot(e))) { held2 = { x: e.clientX, y: e.clientY, id: e.pointerId }; dirty = 3; } });
+  addEventListener('pointermove', e => { if (!held2 || e.pointerId !== held2.id) return; if (Math.hypot(e.clientX - held2.x, e.clientY - held2.y) > 9) { pulled = true; doc.classList.add('touched', 'pulling'); } G.fig.pull(spot(e)[0]); dirty = 3; });
+  const loose = e => { if (held2 && e.pointerId === held2.id) { held2 = null; G.fig.drop(); doc.classList.remove('pulling'); dirty = 3; } }; ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, loose));
+  // a finger has no hover: the thing answers the moment it is touched
+  pin.addEventListener('pointerdown', e => { const b = e.pointerType !== 'mouse' && G && G.tall && introOver && !window.CALM && tS < .3 && e.target.closest('.thing'), k = b && b.id.slice(2); if (k && k in G.fig.things) { G.fig.touch(k); dirty = 3; } });
+  things.addEventListener('click', e => {
+    if (pulled) { e.preventDefault(); e.stopPropagation(); pulled = false; return; }
+    // the page waits a moment before it moves on, so that the answer of the rope can be seen
+    const a = e.target.closest('#t-cart1, #t-cart2'); if (!a || !G || !G.tall || window.CALM || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); e.stopPropagation(); const h = a.getAttribute('href'); clearTimeout(leave); leave = setTimeout(() => { if (location.hash === h) go(); else location.hash = h; }, 420);
+  }, true); things.addEventListener('dragstart', e => e.preventDefault());
   function flutter(n) { for (let i = 0; i < n; i++) leaves.push({ t: -i * .17 }); }
   const leaves = [];
 
   /* ---------- opening ---------- */
   const PLAY = { cart1: [.7, .95], cart2: [.92, 1.17], disc: [1.14, 1.39], robe: [.5, 1.75], face: [1.45, 1.85], quill: [1.65, 2.0], title: [1.85, 2.85] };
-  function finishIntro() { if (introOver) return; introOver = true; introT = 99; for (const k in st.p) st.p[k] = 2; st.dawn = 1; doc.classList.add('awake'); store.set('seen', '1'); dirty = 3; if (!window.CALM && scrollY < 40) [['disc', 900], ['cart1', 1160], ['cart2', 1420], ['book', 1700]].forEach(([k, d]) => setTimeout(() => { if (tS < .1) { poke[k] = 1; if (k === 'book') flutter(2); dirty = 3; } }, 350 + d)); loadFrames(); }
+  let hung = false; const hang = () => { hung = true; if (!window.CALM && scrollY < 40) G.fig.wind(2.6); };      // the rope comes in wound up and turns back
+  function finishIntro() { if (introOver) return; introOver = true; introT = 99; for (const k in st.p) st.p[k] = 2; st.dawn = 1; if (G && G.tall && !hung) hang(); doc.classList.add('awake'); store.set('seen', '1'); dirty = 3; if (!window.CALM && scrollY < 40 && !(G && G.tall)) [['disc', 900], ['cart1', 1160], ['cart2', 1420], ['book', 1700]].forEach(([k, d]) => setTimeout(() => { if (tS < .1) { poke[k] = 1; if (k === 'book') flutter(2); dirty = 3; } }, 350 + d)); loadFrames(); }
   $('#skipintro').addEventListener('click', finishIntro); ['wheel', 'touchmove', 'keydown'].forEach(n => addEventListener(n, () => { if (ready && introT > .15) finishIntro(); }, { passive: true }));
 
   /* ---------- plan -> blockout -> light, frame by frame ---------- */
@@ -92,15 +112,16 @@
     requestAnimationFrame(loop); const dt = Math.min(.05, (n - last) / 1000 || .016); last = n; if (!ready || document.hidden || doc.classList.contains('inview')) return;
     const V = vh(), t = (scrollY - stage.offsetTop) / V; if (t > 7.4 && tS > 7) return; tS = window.CALM ? t : near(tS, t, 9, dt); st.time += dt; const sh = st.sheet; let live = Math.abs(t - tS) > .0006;
     // opening
-    if (!introOver) { introT += dt; const q = introT; live = true; st.dawn = ss(0, 1.15, q); for (const k in PLAY) st.p[k] = q <= PLAY[k][0] ? 0 : (q - PLAY[k][0]) / (PLAY[k][1] - PLAY[k][0]) * 1.06; st.boil.title = 0; if (q > 2.9) finishIntro(); }
+    if (!introOver) { introT += dt; const q = introT; live = true; st.dawn = ss(0, 1.15, q); for (const k in PLAY) st.p[k] = q <= PLAY[k][0] ? 0 : (q - PLAY[k][0]) / (PLAY[k][1] - PLAY[k][0]) * 1.06; st.boil.title = 0; if (G.tall && !hung && q > PLAY.cart1[0]) hang(); if (q > 2.9) finishIntro(); }
     const act = introOver && tS < .5;
     // record
     const D = st.disc, dv = playing ? 1.75 : over.disc && act ? .8 : 0; if (poke.disc) D.v = 1.1; D.v = near(D.v, dv, dv > D.v ? 3 : 1.6, dt); D.a = (D.a + D.v * dt) % 6.28318; if (D.v > .002) live = true;
     if (audio) { vol = near(vol, playing ? .55 : 0, playing ? 1.6 : 4, dt); audio.volume = clamp(vol, 0, 1); if (!playing && vol < .01 && !audio.paused) audio.pause(); if (vol > 0 && vol < .54) live = true; }
     // The three cut-outs move like stop-motion: twelve pictures a second, next to a painting that never moves.
     // One of them hops now and then, the one under the pointer lifts and wobbles.
-    if (act && !window.CALM && !hov) { idle += dt; if (idle > 3.4) { idle = 0; poke[['disc', 'cart1', 'cart2'][turnOf++ % 3]] = 1; } } else idle = Math.min(idle, 1.5);
-    const step = Math.floor(st.time * 12); ['disc', 'cart1', 'cart2'].forEach((c, i) => {
+    if (act && !window.CALM && !hov && !held2) { idle += dt; if (idle > (G.tall ? 6 : 3.4)) { idle = 0; const c = ['disc', 'cart1', 'cart2'][turnOf++ % 3]; if (G.tall) G.fig.touch(c, .32); else poke[c] = 1; } } else idle = Math.min(idle, 1.5);
+    if (G.tall && tS < 1.2 && hung && G.fig.step(dt)) live = true;
+    const step = Math.floor(st.time * 12); if (!G.tall) ['disc', 'cart1', 'cart2'].forEach((c, i) => {
       const k = st[c], on = over[c] && act, side = i === 1 ? -1 : 1; if (poke[c]) { k.w = 5.2; poke[c] = 0; } k.w += ((on ? 1 : 0) - k.up) * 190 * dt; k.w *= Math.exp(-dt * 11); k.up += k.w * dt; if (Math.abs(k.w) < .004 && Math.abs((on ? 1 : 0) - k.up) < .002) { k.w = 0; k.up = on ? 1 : 0; } else live = true;
       const land = clamp(st.p[c], 0, 1), fall = 1 - land; k.on = st.p[c] > 0 ? 1 : 0; if (on || (c === 'disc' && playing)) live = true;
       if (k.step !== step || window.CALM) { k.step = step; const wob = on ? Math.sin(step * 2.4) * .022 : c === 'disc' && playing ? Math.sin(step * 1.3) * .012 : 0; k.y = Math.max(0, k.up) * 13 + fall * fall * 150; k.rot = side * (-.05 * k.up + fall * .22) + wob; k.size = 1 + .055 * Math.max(0, k.up); }
@@ -112,8 +133,8 @@
     // the pen draws the red line: first to the label, then, on hover or scroll, into the plan
     if (introOver && lineA < 1) { lineA = window.CALM ? 1 : Math.min(1, lineA + dt / 1.1); live = true; } const writing = lineA > 0 && lineA < 1 ? 1 : over.book && act && inkRun < 1 ? 1 : bookHover * .25; st.quill = (Math.sin(st.time * 11) * .014 + Math.sin(st.time * 6.1 + 1) * .012) * writing - .012 * bookHover;
     // scroll stages
-    const k = tS, eye = ss(.06, 1.75, k), lean = Math.max(eye, .17 * bookHover); const plate = ss(4.55, 5.45, k);
-    sh.on = Math.max(ss(.03, .14, k), ss(.02, .2, bookHover)); sh.cover = ss(.6, 1, eye); sh.ink = Math.max(clamp((k - .3) / .85, 0, 1), inkRun); sh.route = Math.max(clamp((k - .55) / 1.3, 0, 1), inkRun > .45 ? (inkRun - .45) / .55 : 0); const e = lineA < 1 ? lineA : 1; st.line = { a: e * e * (3 - 2 * e), drop: 1 - ss(.05, .3, k), b: Math.max(ss(.2, .55, k), ss(0, .45, inkRun)), tail: ss(1.4, 1.95, k) };
+    const k = tS, tall = G.tall, eye = tall ? eye0(k) : ss(.06, 1.75, k), lean = tall ? eye : Math.max(eye, .17 * bookHover); const plate = ss(4.55, 5.45, k);
+    sh.on = tall ? ss(.03, .14, k) : Math.max(ss(.03, .14, k), ss(.02, .2, bookHover)); sh.cover = ss(.6, 1, eye); sh.ink = tall ? clamp((k - .62) / .72, 0, 1) : Math.max(clamp((k - .3) / .85, 0, 1), inkRun); sh.route = tall ? clamp((k - 1.22) / .68, 0, 1) : Math.max(clamp((k - .55) / 1.3, 0, 1), inkRun > .45 ? (inkRun - .45) / .55 : 0); const e = lineA < 1 ? lineA : 1; st.line = { a: e * e * (3 - 2 * e), drop: 1 - ss(.05, .3, k), b: tall ? clamp((k - .82) / .42, 0, 1) : Math.max(ss(.2, .55, k), ss(0, .45, inkRun)), tail: ss(1.4, 1.95, k) };
     if (k > .3) st.quill += Math.sin(k * 60) * .012 * (1 - ss(.9, 1.3, k)) * ss(.3, .5, k);
     let f = clamp((k - 2.1) / 2.05, 0, 1); f = f * f * (3 - 2 * f) * .35 + f * .65; const want = f * (NF - 1), still = Math.abs(t - tS) < .002, tgt = still ? Math.round(want) : want; fpos = window.CALM ? (want < 6 ? 0 : want < 50 ? 20 : 63) : near(fpos, tgt, 16, dt); if (Math.abs(fpos - tgt) > .004) live = true; sh.frame = fpos; if (fpos > .02) showFrame(fpos);
     // full view -> plate in the book
@@ -125,14 +146,14 @@
     st.warm = near(st.warm, over.any && act ? 1 : 0, 3, dt); if (st.warm > .002 && st.warm < .998) live = true;
     if (live) dirty = 2; if (dirty > 0) { dirty--; if (!inBook) G.render(st); place(k); }
   }
+  const eye0 = k => ss(0, 1.36, k) * .62 + clamp(k / 1.36, 0, 1) * .38;       // upright: the picture follows the finger almost one to one
   function fit() { const w = G.vw, h = G.vh; if (G.tall) { const fw = w * 1.15; return { x: (w - fw) * .42, y: h * .5 - fw * 9 / 32, w: fw, h: fw * 9 / 16 }; } const s = Math.max(w / 16, h / 9); return { x: (w - 16 * s) / 2, y: (h - 9 * s) / 2, w: 16 * s, h: 9 * s }; }
 
   /* ---------- real buttons that follow the picture ---------- */
-  const HIT = { disc: [290, 412, 146, 118], cart1: [238, 366, 80, 158], cart2: [148, 412, 104, 134], quill: [690, 326, 96, 222], face: [1140, 318, 176, 138], book: [690, 548, 560, 190] };
-  const TAG = { disc: [398, 388], cart1: [334, 352], cart2: [70, 366], face: [1330, 372], book: [793, 712] };
   function place(k) {
     const on = k < .42 && introOver; things.style.display = on ? '' : 'none'; doc.classList.toggle('away', k > .12); doc.classList.toggle('stepping', k > 1.75 && k < 4.7); doc.classList.toggle('lit', k > 3.9 && k < 4.75);
-    if (on) for (const id in HIT) { const h = HIT[id], a = G.at(h[0], h[1]), b = G.at(h[0] + h[2], h[1] + h[3]), e = $('#t-' + id), q = TAG[id], g = q && (id === 'book' ? G.deskAt(q[0], q[1]) : G.at(G.tall && id === 'face' ? 1314 : q[0], q[1])), sp = e.firstElementChild; e.style.transform = `translate(${a[0]}px,${a[1]}px)`; e.style.width = b[0] - a[0] + 'px'; e.style.height = b[1] - a[1] + 'px'; if (g) { sp.style.left = g[0] - a[0] - (id === 'book' ? 9 : 0) + 'px'; sp.style.top = g[1] - a[1] + 'px'; } }
+    if (on && G.tall) { const o = G.fig.spots(), W = pin.clientWidth; for (const id in o) { const q = o[id], e = $('#t-' + id), sp = e.firstElementChild; e.style.transform = `translate(${q.r[0]}px,${q.r[1]}px)` + (q.turn ? ` rotate(${q.turn}rad)` : ''); e.style.width = q.r[2] + 'px'; e.style.height = q.r[3] + 'px'; if (sp && q.tag) { const w = wide[id] || (wide[id] = sp.offsetWidth), x = Math.min(q.tag[0], W + 3 - w); sp.style.left = x - q.r[0] - (id === 'book' ? 9 : 0) + 'px'; sp.style.top = q.tag[1] - q.r[1] + 'px'; sp.classList.remove('cut'); } } }
+    else if (on) for (const id in HIT) { const h = HIT[id], a = G.at(h[0], h[1]), b = G.at(h[0] + h[2], h[1] + h[3]), e = $('#t-' + id), q = TAG[id], g = q && (id === 'book' ? G.deskAt(q[0], q[1]) : G.at(q[0], q[1] - (st[id] && st[id].y || 0))), sp = e.firstElementChild; e.style.transform = `translate(${a[0]}px,${a[1]}px)`; e.style.width = b[0] - a[0] + 'px'; e.style.height = b[1] - a[1] + 'px'; if (g) { sp.style.left = g[0] - a[0] - (id === 'book' ? 9 : 0) + 'px'; sp.style.top = g[1] - a[1] + 'px'; if (id !== 'book') { const w = wide[id] || (wide[id] = sp.offsetWidth), x0 = g[0] - (id === 'cart2' ? w * .5 : 9); sp.classList.toggle('cut', x0 < 0 || x0 + w > pin.clientWidth); } } }
     const q = k < 2.1 ? 0 : fpos / (NF - 1), li = $('#steps').children; $('#steps').style.setProperty('--k', clamp(q, 0, 1)); li[0].classList.toggle('on', q < .16); li[1].classList.toggle('on', q >= .16 && q < .82); li[2].classList.toggle('on', q >= .82);
   }
 
@@ -160,10 +181,19 @@
   /* ---------- project list: the preview is brushed in ---------- */
   const peek = $('#peek'); let peekI = -1;
   function showPeek(i) { if (i === peekI) return; peekI = i; route.querySelectorAll('circle').forEach(c => c.classList.toggle('hot', +c.dataset.i === i)); if (i < 0) return; const d = document.createElement('div'); d.className = 'pk'; d.innerHTML = `<img src="${ROWS[i].image}" alt="">`; peek.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('in'))); while (peek.children.length > 3) peek.firstChild.remove(); setTimeout(() => { while (d.previousSibling) d.previousSibling.remove(); }, 900); }
-  // It always hangs in the middle of the screen, wherever the list has been scrolled to: there while the list is, and whenever a line is touched
-  let peekOver = false; function seePeek() { const q = $('#rows').getBoundingClientRect(), on = q.height > 0 && (peekOver || (q.top < innerHeight * .56 && q.bottom > innerHeight * .44)); if (on && peekI < 0) showPeek(0); peek.classList.toggle('on', on); }
-  const touchRow = e => { const a = e.target.closest('a'); if (a) { peekOver = true; showPeek(+a.dataset.i); seePeek(); } }, leaveRows = () => { peekOver = false; seePeek(); };
-  $('#rows').addEventListener('pointerover', touchRow); $('#rows').addEventListener('focusin', touchRow); $('#rows').addEventListener('pointerleave', leaveRows); $('#rows').addEventListener('focusout', leaveRows); addEventListener('scroll', seePeek, { passive: true }); addEventListener('resize', seePeek);
+  // It always hangs in the middle of the screen: while the list is there, and whenever the mouse touches a line that can be seen.
+  // Tablets do not report when a finger has left, so nothing here waits for that: with a finger, the line in the middle of the screen picks the picture.
+  let held = null, finger = touch;
+  function seePeek() {
+    const list = $('#rows'), q = list.getBoundingClientRect(), H = innerHeight, r = held && held.isConnected ? held.getBoundingClientRect() : null, on = q.height > 0 && ((r && r.height > 0 && r.bottom > 0 && r.top < H) || (q.top < H * .56 && q.bottom > H * .44));
+    if (on && finger) { let best = 0, d = 1e9; for (const a of list.querySelectorAll('a')) { const b = a.getBoundingClientRect(), k = Math.abs((b.top + b.bottom) / 2 - H / 2); if (k < d) { d = k; best = +a.dataset.i; } } showPeek(best); } else if (on && peekI < 0) showPeek(0);
+    peek.classList.toggle('on', on);
+  }
+  const letGo = () => { held = null; seePeek(); }, hold = a => { held = a; showPeek(+a.dataset.i); seePeek(); };
+  addEventListener('pointerdown', e => { finger = e.pointerType !== 'mouse'; if (finger) letGo(); }, { passive: true });
+  $('#rows').addEventListener('pointerover', e => { const a = e.target.closest('a'); if (a && e.pointerType === 'mouse') { finger = false; hold(a); } }); $('#rows').addEventListener('pointerleave', letGo);
+  $('#rows').addEventListener('focusin', e => { const a = e.target.closest('a'); if (a && a.matches(':focus-visible')) { finger = false; hold(a); } }); $('#rows').addEventListener('focusout', letGo);
+  addEventListener('scroll', seePeek, { passive: true }); addEventListener('resize', seePeek); addEventListener('hashchange', letGo);
 
   /* ---------- pages ---------- */
   let keep = 0;
@@ -186,15 +216,18 @@
   addEventListener('scroll', () => { if (doc.classList.contains('nogl')) doc.classList.toggle('away', scrollY > innerHeight * .5); }, { passive: true });
 
   /* ---------- start ---------- */
-  let rw = 0; function relay() { if (!G) return; G.resize(); const w = innerWidth; if (w !== rw || Math.abs(book.root.clientHeight - book.h0) > 90) { rw = w; book.h0 = book.root.clientHeight; book.size(); document.querySelectorAll('#main .brushbox').length && window.brushBoxes(main, scrollY > stage.offsetHeight); } layRoute(); hint.textContent = G.tall ? T(U.pan) : ''; doc.classList.toggle('tall', G.tall); dirty = 3; }
+  let rw = 0; function relay() { if (!G) return; G.resize(); const w = innerWidth; if (w !== rw || Math.abs(book.root.clientHeight - book.h0) > 90) { rw = w; book.h0 = book.root.clientHeight; book.size(); document.querySelectorAll('#main .brushbox').length && window.brushBoxes(main, scrollY > stage.offsetHeight); } layRoute(); doc.classList.toggle('tall', G.tall); if (G.tall) sizes(); if (!got[G.tall]) load(G.tall).then(() => { dirty = 3; }); if (!G.tall) things.querySelectorAll('.thing').forEach(e => { e.style.transform = ''; }); dirty = 3; }
   let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (doc.classList.contains('inview')) window.Pages.route(); else relay(); }, 120); });
   const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  const A = 'assets/', need = [['painting', A + 'painting.jpg'], ['whitequill', A + 'white-quill.jpg'], ['paper', A + 'med-paper.webp'], ['ink', A + 'med-ink.webp'], ['inkO', A + 'med-ink-order.png'], ['route', A + 'med-line.webp'], ['routeO', A + 'med-line-order.png']];
-  need.push(['disc', A + 'cut-rec.webp'], ['cart1', A + 'cut-con.webp'], ['cart2', A + 'cut-box.webp'], ['label', A + 'cut-label.webp']);
-  for (const k of ['robe', 'face', 'quill', 'title']) need.push([k, A + k + '.webp'], [k + 'O', A + k + '-order.png']);
-  book = window.Book($('#book')); book.h0 = book.root.clientHeight; rw = innerWidth; words(); if (touch) doc.classList.add('touch'); if (G) doc.classList.toggle('tall', G.tall);
+  // two pictures: Saint Jerome's desk for screens that lie, David for screens that stand. Only the one in use is loaded; the other follows when a tablet is turned
+  const A = 'assets/', V2 = A + 'dav/', FLAT = ['ink', 'route', 'paper', 'disc', 'cart1', 'cart2', 'label', 'dbox', 'dcon', 'drec', 'din-box', 'din-con', 'din-rec', 'dend', 'dtail', 'dhand', 'dlabel', 'drope'], got = {};
+  const BOTH = [['paper', A + 'med-paper.webp'], ['ink', A + 'med-ink.webp'], ['inkO', A + 'med-ink-order.png'], ['route', A + 'med-line.webp'], ['routeO', A + 'med-line-order.png'], ['title', A + 'title.webp'], ['titleO', A + 'title-order.png']];
+  const SETS = { false: [['painting', A + 'painting.jpg'], ['whitequill', A + 'white-quill.jpg'], ['disc', A + 'cut-rec.webp'], ['cart1', A + 'cut-con.webp'], ['cart2', A + 'cut-box.webp'], ['label', A + 'cut-label.webp'], ...['robe', 'face', 'quill'].flatMap(k => [[k, A + k + '.webp'], [k + 'O', A + k + '-order.png']])],
+    true: [['dbase', V2 + 'base.jpg'], ...['shirt', 'sword', 'face'].flatMap(k => [['d' + k, V2 + k + '.webp'], ['d' + k + 'O', V2 + k + '-order.png']]), ...['hand', 'box', 'con', 'rec', 'in-box', 'in-con', 'in-rec', 'end', 'label', 'tail', 'rope'].map(k => ['d' + k, V2 + k + '.webp'])] };
+  const load = tall => { got[tall] = true; return Promise.all(SETS[tall].map(([n, u]) => img(u).then(i => G.upload(n, i, FLAT.includes(n), n === 'drope')))).catch(e => { got[tall] = false; throw e; }); };
+  book = window.Book($('#book')); book.h0 = book.root.clientHeight; rw = innerWidth; words(); if (touch) doc.classList.add('touch'); if (G) doc.classList.toggle('tall', G.tall); if (G && G.tall) sizes();
   if (!G) { doc.classList.add('awake'); window.brushBoxes(main); go(true); return; }
-  Promise.all(need.map(([n, u]) => img(u).then(i => G.upload(n, i, ['ink', 'route', 'paper', 'disc', 'cart1', 'cart2', 'label'].includes(n))))).then(() => {
+  Promise.all([load(G.tall), ...BOTH.map(([n, u]) => img(u).then(i => G.upload(n, i, FLAT.includes(n))))]).then(() => {
     ready = true; doc.classList.add('ready'); introT = 0; if (window.CALM || scrollY > 60 || (location.hash && location.hash !== '#home')) finishIntro(); window.brushBoxes(main); requestAnimationFrame(loop); go(true); layRoute();
     if (document.fonts) document.fonts.ready.then(layRoute);
   }).catch(() => { doc.classList.add('nogl', 'awake'); window.brushBoxes(main); go(true); });

@@ -61,9 +61,11 @@
       });
     }
     const set = (el, html) => { el.innerHTML = html; paintTitles(el); };
+    // a long introduction on a small page: first the lines get a little smaller, then the facts below step back, one after the other
+    function fit() { leafs.querySelectorAll('.tx').forEach(x => { const go = x.querySelector('.go'); let k = 0; x.className = 'tx'; while (k < 4 && x.clientHeight && go.offsetTop + go.offsetHeight > x.clientHeight + 1) x.className = 'tx fit' + ++k; }); }
     B.fill = () => {
       if (B.single) { set(L, ''); set(R, whole(B.i)); } else { set(L, left(B.i)); set(R, right(B.i)); }
-      sheet.hidden = true; mark(B.i); tabs.forEach((b, k) => { b.querySelector('b').textContent = t(PARTS[k].g.name); }); bp.textContent = t(window.SITE.ui.prev); bn.textContent = t(window.SITE.ui.next); num.textContent = `${B.i + 1} / ${N}`; bp.disabled = B.i === 0; bn.disabled = B.i === N - 1;
+      sheet.hidden = true; fit(); mark(B.i); tabs.forEach((b, k) => { b.querySelector('b').textContent = t(PARTS[k].g.name); }); bp.textContent = t(window.SITE.ui.prev); bn.textContent = t(window.SITE.ui.next); num.textContent = `${B.i + 1} / ${N}`; bp.disabled = B.i === 0; bn.disabled = B.i === N - 1;
       for (const k of [B.i + 1, B.i + 2]) if (LIST[k]) new Image().src = LIST[k].image;
     };
     B.plateRect = () => { const e = (B.single ? R : L).querySelector('.plate'); return e && e.getBoundingClientRect(); };
@@ -76,7 +78,7 @@
       if (B.busy || (d > 0 && B.i >= N - 1) || (d < 0 && B.i <= 0)) return false; B.busy = true; dir = d; const i = B.i; goal = to == null ? i + d : to; mark(goal);
       if (B.single) { set(K, ''); if (d > 0) { set(F, whole(i)); set(R, whole(goal)); } else { set(F, whole(goal)); } }
       else if (d > 0) { set(F, right(i)); set(K, left(goal)); set(R, right(goal)); } else { set(K, left(i)); set(F, right(goal)); set(L, left(goal)); }
-      sheet.hidden = false; pose(d > 0 ? 0 : 1); return true;
+      sheet.hidden = false; fit(); pose(d > 0 ? 0 : 1); return true;
     }
     function settle(done) {
       const to = dir > 0 ? (done ? 1 : 0) : (done ? 0 : 1), from = ang, t0 = performance.now(), dur = window.CALM ? 1 : 260 + 620 * Math.abs(to - from);

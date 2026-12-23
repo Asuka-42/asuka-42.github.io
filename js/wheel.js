@@ -3,7 +3,7 @@
    click a cover behind, or use the two arrows. */
 (function () {
   const S = window.SITE, U = S.ui, A = S.about, { clamp, mix } = window.M, t = v => window.tr(v), esc = s => window.esc(s), $ = s => document.querySelector(s), doc = document.documentElement;
-  const me = $('#me'), mods = $('#mods'), tabs = $('#tabs'), panes = $('#panes'), box = tabs.querySelector('.box'), hist = $('#hist'), rail = $('#merail'), STEP = 100,      // pixels of scrolling for one cover
+  const me = $('#me'), mods = $('#mods'), tabs = $('#tabs'), panes = $('#panes'), box = tabs.querySelector('.box'), hist = $('#hist'), rail = $('#merail'), DAMP = 1.5, STEP = 100 * DAMP,      // DAMP: how heavy the wheels feel. STEP: pixels of scrolling for one cover
     TALL = matchMedia('(max-width: 820px), (max-aspect-ratio: 1/1)');               // upright: the cover on top, its name in the middle below it
 
   /* ---------- stand-in covers: discs, halves, quarters and bars in the colours of the painting ---------- */
@@ -72,7 +72,7 @@
       });
       if (best !== cur) caption(best);
     }
-    function tick(now) { raf = 0; const dt = Math.min(.05, (now - before) / 1000 || .016), g = goal(), was = pos; before = now; pos = window.CALM ? g : mix(pos, g, 1 - Math.exp(-dt * 10)); if (Math.abs(pos - g) < .0015) pos = g; if (film) film.wind(pos - was); place(); if (pos !== g) raf = requestAnimationFrame(tick); }
+    function tick(now) { raf = 0; const dt = Math.min(.05, (now - before) / 1000 || .016), g = goal(), was = pos; before = now; pos = window.CALM ? g : mix(pos, g, 1 - Math.exp(-dt * 10 / DAMP)); if (Math.abs(pos - g) < .0015) pos = g; if (film) film.wind(pos - was); place(); if (pos !== g) raf = requestAnimationFrame(tick); }
     const wake = () => { if (!raf) { before = performance.now(); raf = requestAnimationFrame(tick); } };
     // The wheel has no end: after the last cover comes the first. The scroll area holds six rounds; once it rests, whole rounds are taken out again, unseen.
     // Only the very first cover keeps an edge on top, so that scrolling up there still leads back to the page.
@@ -80,6 +80,13 @@
     const settle = () => { clearTimeout(rest); rest = setTimeout(() => { if (held) settle(); else if (scr.scrollTop / STEP >= 3 * N) rewind(1); }, 160); };
     function to(i) { if (!round) i = clamp(i, 0, N - 1); else if (i < 0) { const k = Math.ceil(-i / N); turns -= k; i += k * N; } else if (i >= N * LAPS) { turns += LAPS - 2; i -= (LAPS - 2) * N; } scr.scrollTop = i * STEP; wake(); }
     scr.addEventListener('scroll', () => { wake(); settle(); }, { passive: true }); scr.addEventListener('touchstart', () => { held = true; }, { passive: true }); for (const n of ['touchend', 'touchcancel']) scr.addEventListener(n, () => { held = false; }, { passive: true }); const now = () => Math.round(scr.scrollTop / STEP); up.addEventListener('click', () => to(now() - 1)); down.addEventListener('click', () => to(now() + 1));
+    // The notches of a mouse wheel are counted here: the first always turns one cover, the next ones are held back by the same weight
+    let mouse = false, dir = 0, when = 0, load = 0, done = 0;
+    scr.addEventListener('wheel', e => {
+      const s = Math.sign(e.deltaY), n = performance.now(); if (!s || e.ctrlKey || !mods.classList.contains('live')) return; const fresh = n - when > 260 || s !== dir; when = n; dir = s;
+      if (fresh) mouse = e.deltaMode === 1 || (Math.abs(e.deltaY) >= 50 && !!e.wheelDeltaY && Math.abs(e.wheelDeltaY) % 120 === 0); if (!mouse || (s < 0 && scr.scrollTop < 1) || (!round && s > 0 && now() >= N - 1)) return;
+      e.preventDefault(); load = fresh ? 1 : load + 1 / DAMP; if (fresh) done = 0; const k = Math.floor(load + .01) - done; if (k > 0) { done += k; to(Math.max(0, now() + s * k)); }
+    }, { passive: false });
     scr.addEventListener('click', e => { const c = e.target.closest('.cv'); if (!c) return; let d = +c.dataset.k - mod(now()); if (round) d = ((d + N / 2) % N + N) % N - N / 2; if (d) to(now() + d); });
     place();
     return { el, tab, place, film, roll() { if (film) { film.lay(); film.run(); } pos = goal() + (window.CALM ? 0 : 1.7); place(); wake(); }, words() { tab.textContent = t(l.name); up.setAttribute('aria-label', t(U.up)); down.setAttribute('aria-label', t(U.down)); caption(cur); }, to, home() { rewind(0); }, get at() { return cur; } };

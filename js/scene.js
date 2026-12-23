@@ -16,7 +16,7 @@
   const NOISE = 'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}';
   const FS = {
     // the original painting; the light comes up from the window side during the opening
-    base: 'precision highp float;varying vec2 v;varying float vS;uniform sampler2D t0;uniform float uDawn,uWarm,uGain;uniform vec2 uPt;void main(){vec3 c=texture2D(t0,v).rgb;float d=distance(v*vec2(1.777,1.),vec2(1.35,.42));float a=smoothstep(d*.55,d*.55+.55,uDawn*1.75);c*=a*(.35+.65*smoothstep(0.,1.,uDawn));float w=exp(-dot((v-uPt)*vec2(1.777,1.),(v-uPt)*vec2(1.777,1.))*26.);c*=1.+uWarm*w*vec3(.50,.38,.24);gl_FragColor=vec4(c*uGain,1.);}',
+    base: 'precision highp float;varying vec2 v;varying float vS;uniform sampler2D t0;uniform float uDawn,uWarm,uGain,uEdge;uniform vec2 uPt,uView,uSun;void main(){vec3 c=texture2D(t0,v).rgb;float d=distance(v*uView,uSun);float a=smoothstep(d*.55,d*.55+.55,uDawn*1.75);c*=a*(.35+.65*smoothstep(0.,1.,uDawn));float w=exp(-dot((v-uPt)*uView,(v-uPt)*uView)*26.);c*=1.+uWarm*w*vec3(.50,.38,.24);if(uEdge>0.)c*=smoothstep(0.,uEdge,v.x);gl_FragColor=vec4(c*uGain,1.);}',
     // a paint layer: appears in the order the brush touched it, can recede and be painted again
     paint: 'precision highp float;varying vec2 v;varying float vS;uniform sampler2D t0,t1;uniform float uProg,uAlpha,uBoil,uSeed,uErode,uWet,uGain;uniform vec4 uWipe,uTint;uniform vec2 uAsp;' + NOISE +
       'void main(){vec2 u=v+uBoil*vec2(n2(v*uAsp*9.+uSeed*17.)-.5,n2(v*uAsp*9.+uSeed*31.+5.)-.5);vec4 c=texture2D(t0,u);float o=texture2D(t1,u).r*1.004;float r=1.-smoothstep(uProg-.012,uProg+.004,o);if(uProg>=1.05)r=1.;' +
@@ -24,7 +24,7 @@
       'if(uWipe.z>0.){vec2 q=(v-uWipe.xy)*uAsp;vec2 a=vec2(dot(q,vec2(.86,.5)),dot(q,vec2(-.5,.86)));float w=1.-smoothstep(.6,1.,length(a/vec2(uWipe.z*1.7,uWipe.z)));k*=1.-w*uWipe.w*smoothstep(.22,.42,br);}' +
       'if(uTint.a>0.&&c.a>.003){float l=dot(c.rgb,vec3(.2126,.7152,.0722))/c.a/uTint.a;vec3 q=uTint.rgb*min(l,1.);c.rgb=(q+(1.-q)*clamp((l-1.)*.9,0.,.45))*c.a;}float wet=uWet<0.?0.:exp(-pow((o-uWet)*13.,2.));c.rgb*=uGain*(1.+.30*wet);gl_FragColor=c*r*k*uAlpha;}',
     // a flat piece of paper: no light, no brushwork, so that it does not belong to the painting
-    plain: 'precision highp float;varying vec2 v;varying float vS;uniform sampler2D t0;uniform float uGain,uAlpha;void main(){vec4 c=texture2D(t0,v);c.rgb*=uGain;gl_FragColor=c*uAlpha;}',
+    plain: 'precision highp float;varying vec2 v;varying float vS;uniform sampler2D t0;uniform float uGain,uAlpha;void main(){vec4 c=texture2D(t0,v);c.rgb*=uGain*vS;gl_FragColor=c*uAlpha;}',
     // the red line. v.y runs across it, vS is half its width in pixels
     line: 'precision highp float;varying vec2 v;varying float vS;uniform vec3 uInk;uniform float uAlpha;void main(){gl_FragColor=vec4(uInk,1.)*clamp((1.-abs(v.y*2.-1.))*vS+.2,0.,1.)*uAlpha;}',
     // the sheet on the book: paper, pencil plan, red route, then the frames that raise it
@@ -35,6 +35,7 @@
   };
 
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  window.M = { clamp, mix, ss };
 
   function Scene(canvas) {
     const how = { alpha: true, antialias: true, premultipliedAlpha: true }, gl2 = canvas.getContext('webgl2', how), gl = gl2 || canvas.getContext('webgl', how); if (!gl) return null;
@@ -48,13 +49,14 @@
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     const aniso = gl.getExtension('EXT_texture_filter_anisotropic'), maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE);
 
-    S.upload = (name, img, mip) => {
+    S.upload = (name, img, mip, rep) => {
       let src = img; const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
       if (Math.max(w, h) > maxTex) { const c = document.createElement('canvas'), k = maxTex / Math.max(w, h); c.width = w * k | 0; c.height = h * k | 0; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); src = c; }
       const t = tex[name] || (tex[name] = gl.createTexture()); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
       for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
       if (mip && gl2) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8); }
+      if (rep) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
     };
     function draw(name, texs, uni, verts, idx) {
       const P = prog[name]; gl.useProgram(P.p);
@@ -79,7 +81,7 @@
       const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } gl.viewport(0, 0, w, h);
       // fit: full width on landscape; the extra space above a tall window is simply more darkness
       const tall = S.vw < S.vh * .95; S.tall = tall; S.s = tall ? Math.max(S.vw / PW, S.vh * .66 / PH) : Math.max(S.vw / PW, S.vh * .86 / PH);
-      const w1 = PW * S.s, h1 = PH * S.s; S.slack = Math.max(0, w1 - S.vw); S.oy = h1 < S.vh ? S.vh - h1 : 0; S.ox0 = tall ? -(BOOK[0] + 212) * S.s + S.vw / 2 : -S.slack * .5;
+      const w1 = PW * S.s, h1 = PH * S.s; S.slack = Math.max(0, w1 - S.vw); S.oy = h1 < S.vh ? S.vh - h1 : 0; S.ox0 = -Math.min(S.slack * .5, Math.max(0, LAYERS.title[0] * S.s - 16)); if (tall) { S.slack = 0; S.fig.layout(); }
     };
     /* The camera. t = 0: the picture as painted, looking along the desk. t = 1: straight down on the page.
        The book lies on the desk the whole time. Only the eye moves: it rises, leans over the book and comes
@@ -92,6 +94,7 @@
       const f = (X, H, Z) => { const d = u * D / (D - H * sn - Z * cs); return [X * d, (Z * sn - H * cs) * d]; }; return { f, u };
     }
     S.look = (t, rect) => {
+      if (S.tall) { S.cam.k = t; S.cam.dim = 1; V = { t, page: S.fig.look(t, rect) }; return; }
       const ox = clamp(S.ox0 + S.cam.pan, -S.slack, 0), rest = [ox + S.s * FAR[0], S.oy + S.s * FAR[1]], E = eye(t, rect), E0 = eye(0, rect), g = ss(.1, 1, t), far = E.f(0, 0, -ZH);
       A = [mix(rest[0], rect.x + rect.w / 2, g), mix(rest[1], rect.y, g)]; Z0 = E.f(1, 0, -ZH)[0] / E0.f(1, 0, -ZH)[0]; S.cam.k = t; S.cam.dim = 1 - ss(.24, .62, t);
       const f0 = E0.f(0, 0, -ZH), left = (1 - ss(0, .42, t)) * E.u / E0.u, at = (X, H, Z, pic) => { const p = E.f(X, H, Z), q = [A[0] + p[0] - far[0], A[1] + p[1] - far[1]]; if (pic && left > 0) { const o = E0.f(X, H, Z); q[0] += (S.s * (pic[0] - FAR[0]) - o[0] + f0[0]) * left; q[1] += (S.s * (pic[1] - FAR[1]) - o[1] + f0[1]) * left; } return q; };
@@ -131,14 +134,14 @@
     function ARM(a, H, y) { const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), e = H(.5, y), g = H(START[0], y), k = d(a[0], a[1]) + d(a[1], a[2]) + d(a[2], e); return k / (k + d(e, g) + d(g, H(START[0], START[1]))); }
     S.titleQuad = () => {           // on a phone the title is placed on its own, across the width
       const L = LAYERS.title; if (!S.tall) { const lift = S.oy * .45; return box(L, .5).map(p => [p[0], p[1] - lift * (1 - ss(0, .3, S.cam.k))]); }
-      const w = S.vw * .94, h = w * L[3] / L[2], x = S.vw * .03, y = Math.max(84, S.vh * .135) - S.cam.k * S.vh * 1.3; return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+      return S.fig.title();
     };
     S.render = st => {
       gl.clearColor(0, 0, 0, st.clear ? 0 : 1); gl.clear(gl.COLOR_BUFFER_BIT);
       const dim = S.cam.dim;
-      if (!st.clear && dim > .002) {
+      if (S.tall) { if (!st.clear) { S.fig.back(st); if (st.sheet.frame < .02) S.fig.line(st, false); } } else if (!st.clear && dim > .002) {
         const paint = (name, q, o) => draw('paint', [o.tex || name, name + 'O'], Object.assign({ uTint: S.tint[name] || [0, 0, 0, 0], uProg: 2, uAlpha: 1, uBoil: 0, uSeed: 0, uErode: 0, uWet: -1, uWipe: [0, 0, 0, 0], uAsp: [LAYERS[name][2] / 200, LAYERS[name][3] / 200] }, o, { uGain: (o.uGain == null ? 1 : o.uGain) * dim }), quad(q), Q);
-        draw('base', ['painting'], { uGain: dim, uDawn: st.dawn, uWarm: st.warm, uPt: st.pt }, desk(), deskIdx);
+        draw('base', ['painting'], { uGain: dim, uDawn: st.dawn, uWarm: st.warm, uPt: st.pt, uView: [1.777, 1], uSun: [1.35, .42], uEdge: 0 }, desk(), deskIdx);
         if (st.p.quill < 1) draw('plain', ['whitequill'], { uGain: dim, uAlpha: st.dawn * (1 - st.p.quill) }, quad(box(WHITE_QUILL)), Q);
         paint('robe', box(LAYERS.robe), { uProg: st.p.robe, uBoil: st.boil.robe, uSeed: st.seed });
         for (const n of ['cart1', 'cart2', 'disc']) {      // back to front: one group, where the skull stood. Each hops from its lower edge
@@ -152,25 +155,26 @@
       const sh = st.sheet;
       if (sh.on > .01 && tex.paper) {
         const C = V.page, H = homog(C), t = V.t, open = 1 - ss(.72, .98, t), px = Math.max(120, Math.hypot(C[2][0] - C[3][0], C[2][1] - C[3][1]));
-        const facing = Math.pow(1 - dim, 4) * (open > 0 ? 1 : 0);        // the facing page
+        const facing = S.tall ? 0 : Math.pow(1 - dim, 4) * (open > 0 ? 1 : 0);        // the facing page
         if (facing > 0) draw('leaf', ['paper'], { uAlpha: facing }, grid((u, v) => { const p = V.at(1.01 + 2.05 * u, 0, -ZH + 2 * ZH * v); return [p[0], p[1], mix(.34, .80, ss(0, .16, u)) * (1 - .38 * u)]; }), gridIdx);
         const verts = grid((u, v) => { const p = H(u, v); return [p[0], p[1], 1 - ss(.18, .5, t) * open * (.42 * ss(.80, 1, u) + .10 * (1 - u))]; }), tone = [mix(1.10, 1, sh.cover), mix(1.03, 1, sh.cover), mix(.93, 1, sh.cover)];
         if (sh.frame < .02 || !tex.fa) draw('sheet', ['paper', 'ink', 'inkO', 'route', 'routeO'], { uInk: sh.ink, uRoute: sh.route, uAlpha: Math.min(1, sh.on), uEdge: mix(.07, .006, ss(.10, .45, t)) * (1 - sh.cover), uTone: tone, uBold: clamp(980 / px, 1, 2.6), uLift: ss(.0, .9, sh.cover) }, verts, gridIdx);
         else draw('frame', ['fa', 'fb'], { uMix: sh.mix, uAlpha: 1 }, verts, gridIdx);
       }
-      if (!st.clear && sh.frame < .02 && st.line.a > 0) { const C = V.page; penLine(st, homog(C), Math.hypot(C[2][0] - C[3][0], C[2][1] - C[3][1])); }
+      if (!st.clear && sh.frame < .02 && S.tall) S.fig.line(st, true); else if (!st.clear && sh.frame < .02 && st.line.a > 0) { const C = V.page; penLine(st, homog(C), Math.hypot(C[2][0] - C[3][0], C[2][1] - C[3][1])); }
       // loose leaves turning over the spine: hinged at the gutter, in the same space as the page
-      for (const f of st.leaves) {
+      if (!S.tall) for (const f of st.leaves) {
         const th = Math.PI * f, pos = [[0, 0]]; for (let i = 1; i <= GN; i++) { const a = th + .95 * Math.sin(th) * (.5 - i / GN) * (f < .5 ? 1 : -.6), q = pos[i - 1]; pos.push([q[0] + Math.cos(a) * 1.95 / GN, Math.max(0, q[1] + Math.sin(a) * 1.95 / GN)]); }
         draw('leaf', ['paper'], { uAlpha: 1 }, grid((u, v) => { const q = pos[Math.round(u * GN)], p = V.at(1.04 + q[0], q[1] + .02, -ZH + 2 * ZH * v); return [p[0], p[1], .50 + .42 * Math.abs(Math.sin(th * .5 + .6)) - .12 * u * (1 - v)]; }), gridIdx);
       }
       if (!st.clear && dim > .002) {
-        const paint = (name, q, o) => draw('paint', [o.tex || name, name + 'O'], Object.assign({ uTint: S.tint[name] || [0, 0, 0, 0], uProg: 2, uAlpha: 1, uBoil: 0, uSeed: 0, uErode: 0, uWet: -1, uGain: 1, uWipe: [0, 0, 0, 0], uAsp: [LAYERS[name][2] / 200, LAYERS[name][3] / 200] }, o), quad(q), Q), front = sh.on > .01 ? dim : 0;      // the nib stays above the page it writes on
+        const paint = (name, q, o) => draw('paint', [o.tex || name, name + 'O'], Object.assign({ uTint: S.tint[name] || [0, 0, 0, 0], uProg: 2, uAlpha: 1, uBoil: 0, uSeed: 0, uErode: 0, uWet: -1, uGain: 1, uWipe: [0, 0, 0, 0], uAsp: [LAYERS[name][2] / 200, LAYERS[name][3] / 200] }, o), quad(q), Q), front = sh.on > .01 && !S.tall ? dim : 0;      // the nib stays above the page it writes on
         if (front > 0) paint('quill', box(LAYERS.quill, 0, turn(GRIP, st.quill, 1)), { uProg: st.p.quill, uGain: dim });
         paint('title', S.titleQuad(), { uProg: st.p.title, uBoil: st.boil.title, uSeed: st.seed, uWet: st.wet, uGain: 1, uAlpha: S.tall ? 1 : 1 - ss(.26, .5, S.cam.k) });
       }
     };
+    S.fig = window.David(S, { draw, quad, Q, ribbon, soft, homog });
     S.resize(); S.look(0, { x: 0, y: 0, w: S.vw, h: S.vw * 9 / 16 }); return S;
   }
-  window.Scene = Scene; window.M = { clamp, mix, ss };
+  window.Scene = Scene;
 })();
