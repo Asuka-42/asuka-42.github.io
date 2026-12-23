@@ -1,607 +1,89 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
+<title>Tianyu Chen, Level Designer</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>陈天雨关卡设计作品集</title>
-<meta name="claude:search" content="A bilingual (Chinese / English) portfolio website for a level designer, drawn like graphite and sepia pencil on warm paper. The top is a wide desert of pencil dune contours with a tall monolith and a tiny figure, under a giant pencil-textured headline; below are a works index, level projects with plan sketches, solo Unity games and a board game with screenshots, an about panel and contact links. Also called a game design portfolio, resume site or personal homepage.">
-<style>
-@font-face{font-family:"Michroma";font-weight:400;font-display:swap;src:url(data:font/woff2;base64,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) format("woff2")}
-/* VOICE occasion: a calm, confident personal portfolio a recruiter reads in seconds
-   IDEA a level designer's pencil sketchbook page: coloured-pencil line art on white paper, framed like a grid layout sheet
-   PICTURE a sepia pencil desert of dune contour lines with a whitebox monolith and one tiny figure, the critical path walking to it
-   COLOUR warm paper, graphite ink, sepia sand lines, one spice-orange accent for the path and highlights
-   TYPE Michroma (wide, Dune-like) for display + system sans (PingFang / YaHei) for Chinese and body
-   LAYOUT framed page; header cells; full-width drawing; giant headline; index list; projects as drawing + notes; stacks under 760px */
-:root{color-scheme:light;--paper:#f5f1e9;--bg:#f5f1e9;--room:#f5f1e9;--sand:#ebe3d5;--ink:#26221e;--mute:#6f665c;--line:#d6ccbc;--acc:#b8532a;--grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42 0 0 0 0 .37 0 0 0 0 .3 0 0 0 .11 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");--grad:none}
-:root:not([data-lang=en]) .en{display:none}:root[data-lang=en] .zh{display:none}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px;scroll-behavior:smooth;background:var(--paper)}
-body{margin:0;background:var(--paper) var(--grain);color:var(--ink);font:16px/1.7 "PingFang SC","Microsoft YaHei","Helvetica Neue",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Michroma","PingFang SC","Microsoft YaHei",sans-serif;font-weight:400;line-height:1.15;letter-spacing:-.01em;text-wrap:balance;margin:0}
-a{color:inherit}
-.frame{margin:0 clamp(6px,1.2vw,18px);border-left:1px solid var(--ink);border-right:1px solid var(--ink);min-height:100vh}
-.pad{padding-left:clamp(16px,3vw,44px);padding-right:clamp(16px,3vw,44px)}
-.rule{border-top:1px solid var(--ink)}
-.gt{color:#2e2924}
-.gt em{font-style:normal;color:var(--acc)}
-.pt{filter:url(#ptext)}
-a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-</style>
+<meta name="description" content="Tianyu Chen, level designer. Selected work, résumé and contact.">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <linearGradient id="pg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="420" y2="280"><stop offset="0" stop-color="#2e2924"/><stop offset=".6" stop-color="#4a3d32"/><stop offset="1" stop-color="#6e5642"/></linearGradient>
-    <filter id="pen" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="n1"/>
-      <feDisplacementMap in="SourceGraphic" in2="n1" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="d1"/>
-      <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="9" result="n2"/>
-      <feDisplacementMap in="SourceGraphic" in2="n2" scale="6" xChannelSelector="G" yChannelSelector="R" result="d2"/>
-      <feColorMatrix in="d2" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .45 0" result="d2f"/>
-      <feMerge result="m"><feMergeNode in="d2f"/><feMergeNode in="d1"/></feMerge>
-      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="1" result="g"/>
-      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.4 0 0 0 -1.2" result="gm"/>
-      <feComposite in="m" in2="gm" operator="in"/>
-    </filter>
-    <filter id="ptext" x="-2%" y="-10%" width="104%" height="120%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="6" result="g"/>
-      <feDisplacementMap in="SourceGraphic" in2="g" scale="1.3" result="d"/>
-      <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="2" result="g2"/>
-      <feColorMatrix in="g2" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -.45" result="gm"/>
-      <feComposite in="d" in2="gm" operator="in"/>
-    </filter>
-  </defs>
-</svg>
-<div class="frame">
+<a class="skip" href="#work" data-t="work">Work</a>
 
-<style>
-.hd{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;background:var(--paper) var(--grain);border-bottom:1px solid var(--ink)}
-.hd>*{display:flex;align-items:center;min-height:52px;padding:0 16px;border-left:1px solid var(--ink)}
-.hd>*:first-child{border-left:0}
-.mark{gap:12px;text-decoration:none;font:400 13px "Michroma",sans-serif;white-space:nowrap}
-.mark svg{width:26px;height:26px}
-.hd nav{gap:clamp(12px,2.4vw,32px);flex-wrap:wrap;justify-content:center}
-.hd nav a{text-decoration:none;font-size:14px;color:var(--mute);padding:12px 0}
-.hd nav a:hover{color:var(--ink)}
-.avail{font-size:13px;color:var(--mute);line-height:1.35}
-.avail b{display:block;color:var(--ink);font-weight:500}
-.lang{font:400 12px "Michroma",sans-serif;background:transparent;border:0;color:var(--ink);cursor:pointer;min-width:52px;justify-content:center}
-.lang:hover{background:var(--ink);color:var(--paper)}
-@media(max-width:900px){.avail{display:none!important}.hd{grid-template-columns:auto minmax(0,1fr) auto}}
-@media(max-width:560px){.mark span{display:none}.hd>*{padding:0 10px}}
-</style>
-<header class="hd">
-  <a class="mark" href="#top" aria-label="Tianyu Chen"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" fill="none" stroke="var(--acc)" stroke-width="1.5"/><path d="M6 8h9M10.5 8v11M14 13h6M17 13v6" stroke="var(--ink)" stroke-width="1.5" fill="none"/></svg><span>TIANYU CHEN</span></a>
-  <nav>
-    <a href="#index"><span class="zh">索引</span><span class="en">Index</span></a>
-    <a href="#work"><span class="zh">关卡</span><span class="en">Levels</span></a>
-    <a href="#games"><span class="zh">游戏</span><span class="en">Games</span></a>
-    <a href="#about"><span class="zh">关于</span><span class="en">About</span></a>
-    <a href="#contact"><span class="zh">联系</span><span class="en">Contact</span></a>
+<header class="nav" id="nav">
+  <a class="brand" href="#home">Tianyu Chen</a>
+  <nav aria-label="Main">
+    <a href="#work" data-t="work">Work</a>
+    <a href="#resume"><span data-t="resume">Résumé</span> <i aria-hidden="true">↗</i></a>
+    <a href="#contact"><span data-t="contact">Contact</span> <i aria-hidden="true">↗</i></a>
+    <a href="#about" data-t="about">About me</a>
+    <button class="lang" type="button" data-lang></button>
   </nav>
-  <div class="avail"><span><b><span class="zh">关卡策划 · Level Designer</span><span class="en">Level Designer · 关卡策划</span></b><span class="zh">2027 年 4 – 8 月可实习</span><span class="en">Available for internships Apr – Aug 2027</span></span></div>
-  <button class="lang" id="lang" type="button" aria-label="Switch language">EN</button>
 </header>
 
-<style>
-.hero{position:relative;height:clamp(360px,58vh,620px);border-bottom:1px solid var(--ink);overflow:hidden}
-.hero>canvas{position:absolute;inset:0;width:100%;height:100%}
-.coord{position:absolute;left:clamp(16px,3vw,44px);bottom:14px;font-size:13px;color:var(--mute);background:var(--paper) var(--grain);padding:2px 6px}
-</style>
-<section class="hero" id="top" aria-label="Pencil drawing of a desert with a monolith"><canvas id="hero"></canvas><span class="coord"><span class="zh">示意：沙丘、白盒方碑与关键路径</span><span class="en">Sketch: dunes, a whitebox monolith and the critical path</span></span></section>
-
-<style>
-.strip{height:18px;border-bottom:1px solid var(--ink);background:repeating-linear-gradient(115deg,transparent 0 5px,rgba(29,25,21,.28) 5px 6px)}
-.big{padding-block:clamp(14px,2vw,26px);border-bottom:1px solid var(--ink);overflow:hidden}
-.big h1{font-size:96px;line-height:1;white-space:nowrap;letter-spacing:.01em;display:inline-block}
-.big h1 i{font-style:normal;display:inline-block;transform:translateY(-.08em);color:var(--ink);-webkit-text-fill-color:var(--ink)}
-.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);border-bottom:1px solid var(--ink)}
-.intro>div{padding:clamp(18px,2.4vw,32px) clamp(16px,3vw,44px);border-left:1px solid var(--ink)}
-.intro>div:first-child{border-left:0}
-.name{font-size:clamp(38px,4.6vw,60px);font-weight:300;letter-spacing:.06em;line-height:1.1;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
-.name small{display:block;font:400 13px "Michroma",sans-serif;letter-spacing:.08em;color:var(--mute);margin-top:12px}
-.intro p{margin:0;font-size:17px;max-width:36em}
-.facts{display:grid;gap:14px}
-.facts b{display:block;font:400 22px "Michroma",sans-serif;line-height:1.2}
-.facts span{font-size:14px;color:var(--mute)}
-@media(max-width:860px){.intro{grid-template-columns:minmax(0,1fr)}.intro>div{border-left:0;border-top:1px solid var(--ink)}.intro>div:first-child{border-top:0}.facts{grid-template-columns:repeat(3,minmax(0,1fr))}.facts b{font-size:17px}}
-</style>
-<div class="strip"></div>
-<div class="big pad"><h1 id="fit" class="gt pt">LEVEL <em>✦</em> DESIGNER</h1></div>
-<section class="intro">
-  <div><div class="name">陈天雨<small>TIANYU CHEN</small></div></div>
-  <div><p><span class="zh">我做 3D 关卡白盒：从参考调研、平面布局草图，到在 UE5 里搭出可玩的空间，用动线和节奏讲故事。也在休闲手游里搭过 400 多个关卡，并独立做过 Unity 游戏和桌游。</span><span class="en">I build 3D level whiteboxes: from reference research and 2D layout sketches to playable spaces in UE5, telling story through flow and pacing. I've also built 400+ levels for a casual mobile game, and made Unity games and a board game solo.</span></p></div>
-  <div class="facts">
-    <div><b>Duke GDDI</b><span class="zh">游戏设计硕士 · 2028 届</span><span class="en">MEng Game Design · 2028</span></div>
-    <div><b>400+</b><span class="zh">实习期间搭建的关卡</span><span class="en">levels built as an intern</span></div>
-    <div><b>UE5 · Unity</b><span class="zh">另有 Blender / C#</span><span class="en">plus Blender / C#</span></div>
-  </div>
-</section>
-
-<style>
-.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-top:clamp(28px,4vw,56px);padding-bottom:16px;border-bottom:1px solid var(--ink)}
-.sh h2{font-size:clamp(26px,3.4vw,44px)}
-.sh p{margin:0;font-size:14px;color:var(--mute)}
-.idx{list-style:none;margin:0;padding:0}
-.idx a{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 5.5em 28px;gap:16px;align-items:center;padding:16px clamp(16px,3vw,44px);border-bottom:1px solid var(--line);text-decoration:none;transition:background .2s}
-.idx a:hover{background:var(--sand)}
-.idx .t{font:400 clamp(17px,1.8vw,24px)/1.25 "Michroma","PingFang SC","Microsoft YaHei",sans-serif}
-.idx .k,.idx .s{font-size:14px;color:var(--mute)}
-.idx .y{font-size:14px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-.idx .ar{text-align:right;transition:transform .2s}
-.idx a:hover .ar{transform:translateX(4px)}
-.idx a:hover .t{color:var(--acc)}
-@media(max-width:760px){.idx a{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.idx .k{grid-column:1}.idx .s,.idx .ar{display:none}.idx .y{grid-row:1;grid-column:2}}
-</style>
-<section id="index">
-  <div class="sh pad"><h2><span class="zh">作品索引</span><span class="en">Index</span></h2><p><span class="zh">9 个作品 · 点击跳转</span><span class="en">9 projects · click to jump</span></p></div>
-  <ul class="idx" id="idx"></ul>
-</section>
-
-<style>
-.proj{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);padding:clamp(28px,4vw,52px) clamp(16px,3vw,44px);border-bottom:1px solid var(--line);align-items:start}
-.proj .fig{background:transparent;border:1px solid var(--ink);aspect-ratio:3/2;display:grid;place-items:center;padding:14px;color:var(--ink);position:relative}
-.proj .fig svg{width:100%;height:100%;display:block;filter:url(#pen)}
-.proj .fig svg [stroke="currentColor"]{stroke:url(#pg)}
-.proj .fig svg [fill="currentColor"]{fill:url(#pg)}
-.proj .fig.photo{padding:0;overflow:hidden;background:var(--ink)}
-.proj .fig.photo img{width:100%;height:100%;object-fit:cover;display:block}
-.sub{display:block;margin-top:10px;border:1px solid var(--ink);background:var(--paper)}
-.sub img{display:block;width:100%;height:auto}
-.proj .figwrap>small{display:block;font-size:13px;color:var(--mute);margin-top:8px}
-.proj h3{font-size:clamp(24px,2.6vw,34px);margin-bottom:16px}
-.spec{display:grid;grid-template-columns:max-content minmax(0,1fr);margin:0 0 18px;font-size:15px;border-top:1px solid var(--ink)}
-.spec dt,.spec dd{margin:0;padding:7px 0;border-bottom:1px solid var(--line)}
-.spec dt{color:var(--mute);padding-right:20px}
-.proj p{margin:0 0 12px;max-width:36em}
-.proj ul{margin:0;padding-left:1.2em;max-width:36em}
-.proj li{margin-bottom:7px}
-.proj li::marker{color:var(--acc)}
-.pace{display:flex;margin-top:8px;font-size:13px;border:1px solid var(--ink)}
-.pace div{padding:6px 8px;border-right:1px solid var(--line)}
-.pace div:last-child{border-right:0}
-.pace b{display:block;font-weight:600;font-size:14px}
-.vid{display:inline-flex;align-items:center;gap:8px;margin-top:16px;min-height:44px;padding:0 16px;border:1px solid var(--ink);text-decoration:none;font-size:15px}
-.vid:hover{background:var(--ink);color:var(--paper)}
-@media(max-width:760px){.proj{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section id="work">
-  <div class="sh pad"><h2><span class="zh">关卡作品</span><span class="en">Level work</span></h2><p><span class="zh">关卡图为铅笔示意图</span><span class="en">Level drawings are pencil sketches</span></p></div>
-<article class="proj" id="p-triage">
-      <div class="figwrap"><div class="fig">
-        <svg viewBox="0 0 420 280" aria-hidden="true">
-          <defs>
-            <pattern id="hat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="1" opacity=".35"/></pattern>
-            <rect id="cot" width="16" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/>
-          </defs>
-          <rect x="12" y="40" width="118" height="220" fill="url(#hat)" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>
-          <g fill="var(--room)" stroke="currentColor" stroke-width="1.6"><rect x="28" y="62" width="44" height="20"/><rect x="28" y="96" width="44" height="20"/><rect x="74" y="150" width="20" height="44"/><rect x="34" y="208" width="44" height="20"/></g>
-          <rect x="150" y="20" width="256" height="240" fill="none" stroke="currentColor" stroke-width="3"/>
-          <path d="M258 20v70m0 40v130M258 150h60m40 0h48" stroke="currentColor" stroke-width="3" fill="none"/>
-          <g id="ward"><use href="#cot" x="166" y="40"/><use href="#cot" x="194" y="40"/><use href="#cot" x="222" y="40"/><use href="#cot" x="166" y="58"/><use href="#cot" x="194" y="58"/><use href="#cot" x="222" y="58"/><use href="#cot" x="166" y="76"/><use href="#cot" x="194" y="76"/><use href="#cot" x="222" y="76"/></g>
-          <use href="#ward" y="150"/><use href="#ward" x="122" y="150"/>
-          <rect x="280" y="40" width="100" height="70" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"/>
-          <path d="M150 210h-6m0-40h6" stroke="var(--room)" stroke-width="6"/>
-          <polyline points="40,245 110,232 160,190 205,122 258,110 300,92 338,150 338,206" fill="none" stroke="var(--acc)" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
-          <circle cx="40" cy="245" r="6" fill="var(--acc)"/>
-          <path d="M330 198l16 16m0-16l-16 16" stroke="var(--acc)" stroke-width="3"/>
-        </svg>
-      </div><small><span class="zh">平面示意：卡车场（左）→ 会展中心改造的野战医院（右）</span><span class="en">Plan sketch: truck yard (left) into the convention-center field hospital (right)</span></small></div>
-      <div>
-        <h3><span class="zh">《分诊》</span><span class="en">Triage</span></h3>
-        <dl class="spec">
-          <dt><span class="zh">类型</span><span class="en">Type</span></dt><dd><span class="zh">个人关卡作品，进行中</span><span class="en">Solo level, in progress</span></dd>
-          <dt><span class="zh">工具</span><span class="en">Tools</span></dt><dd>Blender → Unreal Engine 5 · AGLS</dd>
-          <dt><span class="zh">时长</span><span class="en">Length</span></dt><dd><span class="zh">约 20 分钟，线性流程</span><span class="en">About 20 minutes, linear</span></dd>
-        </dl>
-        <p><span class="zh">放在《最后生还者 第一部》的世界观里，主角只有乔尔。场景是一座会展中心改造成的野战医院，外加一片卡车场：室外约三成，室内约七成。</span><span class="en">Set in the world of The Last of Us Part I, with Joel alone. The space is a convention center turned field hospital plus a truck yard, roughly 30% outdoors and 70% indoors.</span></p>
-        <ul>
-          <li><span class="zh">野战医院的尺度、细节和分区连接参考纽约贾维茨中心医疗站的真实布局</span><span class="en">Hospital scale, details and zone connections follow the real Javits New York Medical Station</span></li>
-          <li><span class="zh">战斗沿用 TLOU 式枪战；谜题只用原作已有的机制，并嵌进剧情</span><span class="en">Combat is TLOU-style gunplay; puzzles use only mechanics from the original game and are built into the plot</span></li>
-          <li><span class="zh">在 Blender 搭白盒后导入 UE5，接入 AGLS 移动模板测试手感</span><span class="en">Whitebox built in Blender, then brought into UE5 on the AGLS locomotion template for playtesting</span></li>
-          <li><span class="zh">配套关卡叙事设计文档，持续迭代</span><span class="en">Backed by a level narrative design doc, iterated throughout</span></li>
-        </ul>
+<main id="main">
+  <section class="stage" id="stage" aria-label="Level Designer">
+    <h1 class="vh">Tianyu Chen, Level Designer</h1>
+    <div class="pin" id="pin">
+      <div class="book" id="book" aria-label="Project book"></div>
+      <svg class="exit" id="exit" aria-hidden="true"><path/></svg>
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <div class="things" id="things">
+        <button class="thing" id="t-disc" type="button"><span></span></button>
+        <a class="thing" id="t-cart1"><span></span></a>
+        <a class="thing" id="t-cart2"><span></span></a>
+        <button class="thing" id="t-quill" type="button" tabindex="-1" aria-hidden="true"></button>
+        <a class="thing" id="t-face" href="#about"><span></span></a>
+        <button class="thing" id="t-book" type="button"><span></span></button>
       </div>
-    </article>
-<article class="proj" id="p-mural">
-      <div class="figwrap"><div class="fig">
-        <svg viewBox="0 0 420 280" aria-hidden="true">
-          <path d="M40 250C20 200 30 150 60 120S70 50 130 34s120-10 170 6 90 40 92 90-20 70-40 98-90 30-150 26-110 20-162-4z" fill="var(--bg)" stroke="currentColor" stroke-width="3"/>
-          <g stroke="currentColor" stroke-width="7" stroke-linecap="round" fill="none"><path d="M140 44l50-6"/><path d="M220 38l60 8"/><path d="M318 62l36 30"/><path d="M372 128l-2 40"/></g>
-          <g fill="var(--room)" stroke="currentColor" stroke-width="1.8"><ellipse cx="150" cy="150" rx="22" ry="16"/><ellipse cx="262" cy="196" rx="16" ry="12"/><ellipse cx="300" cy="118" rx="12" ry="10"/></g>
-          <g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M206 120l10-26 10 26m-17-8h14"/><path d="M92 196l10-26 10 26m-17-8h14"/></g>
-          <g fill="currentColor"><circle cx="110" cy="110" r="4"/><circle cx="340" cy="190" r="4"/><circle cx="230" cy="236" r="4"/></g>
-          <path d="M60 236C110 226 120 196 180 196s70-50 110-60 60-40 68-60" fill="none" stroke="var(--acc)" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
-          <circle cx="60" cy="236" r="6" fill="var(--acc)"/>
-          <path d="M358 64l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="var(--acc)"/>
-        </svg>
-      </div><small><span class="zh">平面示意：粗线为沿洞壁分布的壁画，终点是主壁画</span><span class="en">Plan sketch: heavy strokes are murals along the cave wall; the route ends at the main mural</span></small></div>
-      <div>
-        <h3><span class="zh">壁画工作室</span><span class="en">The Mural Studio</span></h3>
-        <dl class="spec">
-          <dt><span class="zh">类型</span><span class="en">Type</span></dt><dd><span class="zh">个人关卡白盒</span><span class="en">Solo level whitebox</span></dd>
-          <dt><span class="zh">工具</span><span class="en">Tools</span></dt><dd>Unreal Engine 5</dd>
-          <dt><span class="zh">题材</span><span class="en">Setting</span></dt><dd><span class="zh">《战神》</span><span class="en">God of War</span></dd>
-        </dl>
-        <p><span class="zh">一个洞穴里的工作室，属于画壁画的菲。整个关卡想表达的是菲对阿特柔斯的母爱：不用对白，让玩家在空间和壁画之间自己读出来。</span><span class="en">A cave workshop that belongs to Faye, the mural painter. The whole level is about Faye's love for Atreus, told without dialogue: the player reads it from the space and the murals.</span></p>
-        <ul>
-          <li><span class="zh">独立完成，在 UE5 中搭建白盒</span><span class="en">Built solo as a UE5 whitebox</span></li>
-          <li><span class="zh">用壁画的摆放顺序引导动线，主壁画作为终点</span><span class="en">Mural placement guides the route, with the main mural as the payoff</span></li>
-        </ul>
-      </div>
-    </article>
-<article class="proj" id="p-lamp">
-      <div class="figwrap"><div class="fig">
-        <svg viewBox="0 0 420 220" aria-hidden="true">
-          <g stroke="currentColor" opacity=".25"><line x1="10" y1="60" x2="410" y2="60"/><line x1="10" y1="120" x2="410" y2="120"/></g>
-          <line x1="10" y1="190" x2="410" y2="190" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M10 190V160C40 150 60 162 80 150s30-6 40-14C140 120 150 90 170 70s30 10 45-20 25 30 40 10 15 40 30 60c20 20 40 10 60 30s30-10 45-20 18 20 20 30V190z" fill="currentColor" opacity=".12"/>
-          <path d="M10 160C40 150 60 162 80 150s30-6 40-14C140 120 150 90 170 70s30 10 45-20 25 30 40 10 15 40 30 60c20 20 40 10 60 30s30-10 45-20 18 20 20 30" fill="none" stroke="currentColor" stroke-width="2.5"/>
-          <g stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"><line x1="110" y1="20" x2="110" y2="190"/><line x1="260" y1="20" x2="260" y2="190"/></g>
-          <circle cx="215" cy="50" r="7" fill="var(--acc)"/>
-          <path d="M392 136l8 0" stroke="var(--acc)" stroke-width="3"/><circle cx="398" cy="136" r="5" fill="none" stroke="var(--acc)" stroke-width="2.5"/>
-        </svg>
-      </div>
-      <div class="pace"><div style="width:25%"><b><span class="zh">探索</span><span class="en">Explore</span></b>~2 min</div><div style="width:37.5%"><b><span class="zh">石制守卫战</span><span class="en">Stone guardian</span></b>~3 min</div><div style="width:37.5%"><b><span class="zh">发现与告别</span><span class="en">Discovery</span></b>~3 min</div></div>
-      <small><span class="zh">节奏曲线示意：强度随时间变化，橙点为战斗高峰</span><span class="en">Pacing sketch: intensity over time; the orange dot is the combat peak</span></small></div>
-      <div>
-        <h3><span class="zh">《归人的灯》</span><span class="en">The Returner's Lamp</span></h3>
-        <dl class="spec">
-          <dt><span class="zh">类型</span><span class="en">Type</span></dt><dd><span class="zh">个人 3D 关卡设计</span><span class="en">Solo 3D level design</span></dd>
-          <dt><span class="zh">参考</span><span class="en">Reference</span></dt><dd><span class="zh">《战神》约顿海姆美术风格</span><span class="en">God of War's Jotunheim art style</span></dd>
-          <dt><span class="zh">时长</span><span class="en">Length</span></dt><dd><span class="zh">约 8 分 30 秒</span><span class="en">About 8 min 30 s</span></dd>
-        </dl>
-        <p><span class="zh">三段式节奏：先探索，再打一场石制守卫的守卫战，最后在战后发现真相并告别。“归人”住的是巨人留下的石屋，而不是人类的木屋，尺度本身就在讲故事。</span><span class="en">A three-beat structure: explore, defend against a stone guardian, then discover and say goodbye. The returner lives in a stone house left by giants rather than a human cabin, so the scale itself tells the story.</span></p>
-        <ul>
-          <li><span class="zh">按分钟规划节奏曲线，战斗前后留出情绪缓冲</span><span class="en">Pacing planned minute by minute, with breathing room around the fight</span></li>
-          <li><span class="zh">针对约顿海姆的岩石、巨骨、木材材质和建筑断面做了参考研究</span><span class="en">Reference study of Jotunheim rock, giant bone and timber materials and building sections</span></li>
-        </ul>
-      </div>
-    </article>
-<article class="proj" id="p-pan">
-      <div class="figwrap"><div class="fig">
-        <svg viewBox="0 0 420 280" aria-hidden="true">
-          <defs><g id="cube" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M0 0l30-17 30 17-30 17z" fill="var(--room)"/><path d="M0 0l30 17v34L0 34z" fill="color-mix(in srgb,currentColor 22%,var(--room))"/><path d="M60 0L30 17v34l30-17z" fill="color-mix(in srgb,currentColor 45%,var(--room))"/></g></defs>
-          <use href="#cube" x="60" y="150"/><use href="#cube" x="120" y="150"/><use href="#cube" x="90" y="133"/><use href="#cube" x="90" y="99"/>
-          <use href="#cube" x="210" y="190"/><use href="#cube" x="240" y="173"/><use href="#cube" x="270" y="156"/><use href="#cube" x="270" y="122"/><use href="#cube" x="300" y="139"/>
-          <use href="#cube" x="180" y="90"/><use href="#cube" x="210" y="73"/>
-          <g><rect x="166" y="166" width="12" height="26" rx="6" fill="var(--acc)"/><circle cx="172" cy="160" r="6" fill="var(--acc)"/></g>
-          <path d="M172 200c40 20 80 10 100-10" fill="none" stroke="var(--acc)" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
-        </svg>
-      </div><small><span class="zh">白盒示意</span><span class="en">Whitebox sketch</span></small></div>
-      <div>
-        <h3>Please Act Normal</h3>
-        <dl class="spec">
-          <dt><span class="zh">类型</span><span class="en">Type</span></dt><dd><span class="zh">Duke GDDI 2028 届毕业设计，团队项目</span><span class="en">Duke GDDI Class of 2028 capstone, team project</span></dd>
-          <dt><span class="zh">职责</span><span class="en">Role</span></dt><dd><span class="zh">关卡与内容设计</span><span class="en">Level &amp; content design</span></dd>
-          <dt><span class="zh">工具</span><span class="en">Tools</span></dt><dd>Unreal Engine 5 · Git</dd>
-        </dl>
-        <p><span class="zh">在团队里负责关卡与内容设计。项目的 demo 目前处于主要制作阶段，后续会在这里补上关卡流程图和实机截图。</span><span class="en">I handle level and content design on the team. The demo is in main production; level flow diagrams and in-engine shots will be added here.</span></p>
-      </div>
-    </article>
-<article class="proj" id="p-tri">
-      <div class="figwrap"><div class="fig"><svg id="tripeaks" viewBox="0 0 420 260" aria-hidden="true"></svg></div><small><span class="zh">TriPeaks 牌面结构示意：三座牌峰，翻开底排向上消除</span><span class="en">TriPeaks layout: three peaks, cleared upward from the open bottom row</span></small></div>
-      <div>
-        <h3><span class="zh">TriPeaks 休闲纸牌手游</span><span class="en">TriPeaks Solitaire (mobile)</span></h3>
-        <dl class="spec">
-          <dt><span class="zh">公司</span><span class="en">Company</span></dt><dd><span class="zh">贝塔游戏 · 关卡策划实习生</span><span class="en">贝塔游戏 · Level Design Intern</span></dd>
-          <dt><span class="zh">时间</span><span class="en">When</span></dt><dd>2026.05 – 2026.08</dd>
-        </dl>
-        <ul>
-          <li><span class="zh">独立搭建 400+ 个关卡</span><span class="en">Built 400+ levels</span></li>
-          <li><span class="zh">提出 10+ 个新卡牌元素，约一半通过新元素初审，其中 1 个进入开发</span><span class="en">Proposed 10+ new card elements; about half passed the first review and one went into development</span></li>
-          <li><span class="zh">设计过的元素包括磁铁牌、双胞胎牌、镜像牌、跷跷板牌、虫洞牌等，并撰写评审讲稿</span><span class="en">Elements included Magnet, Twin, Mirror, Seesaw and Wormhole cards, with review presentation scripts</span></li>
-          <li><span class="zh">竞品分析：Candy Crush Solitaire、Disney Solitaire，输出完整 Excel 报告</span><span class="en">Competitor analysis of Candy Crush Solitaire and Disney Solitaire, delivered as full Excel reports</span></li>
-          <li><span class="zh">撰写设计文档，并与美术、程序跨组协作</span><span class="en">Wrote design docs and coordinated with art and engineering</span></li>
-        </ul>
-      </div>
-    </article>
-<article class="proj" id="p-shadow">
-      <div class="figwrap"><div class="fig">
-        <svg viewBox="0 0 420 280" aria-hidden="true">
-          <rect x="0" y="0" width="420" height="280" fill="var(--paper)"/>
-          <g fill="url(#pg)"><path d="M90 70h50v40H90z"/><path d="M140 70l90 60v40l-90-60z"/><path d="M90 110h50l90 60h-50z"/>
-          <path d="M250 170h40v34h-40z"/><path d="M290 170l70 46v34l-70-46z"/><path d="M250 204h40l70 46h-40z"/>
-          <path d="M60 190h30v30H60z"/><path d="M90 190l60 40v30l-60-40z"/><path d="M60 220h30l60 40h-30z"/></g>
-          <g fill="var(--paper)"><rect x="94" y="74" width="42" height="32"/><rect x="254" y="174" width="32" height="26"/><rect x="64" y="194" width="22" height="22"/></g>
-          <g fill="var(--paper)"><ellipse cx="196" cy="140" rx="5" ry="7"/><ellipse cx="210" cy="140" rx="5" ry="7"/></g>
-          <g fill="url(#pg)"><circle cx="197" cy="142" r="2"/><circle cx="211" cy="142" r="2"/></g>
-          <circle cx="44" cy="40" r="14" fill="none" stroke="url(#pg)" stroke-width="2.5"/>
-          <g stroke="url(#pg)" stroke-width="2.5" stroke-linecap="round"><path d="M44 14v-6M44 72v-6M18 40h-6M76 40h-6M26 22l-4-4M66 62l-4-4M62 22l4-4M22 62l4-4"/></g>
-          <path d="M370 40a26 26 0 1 1-30 6" fill="none" stroke="url(#pg)" stroke-width="2.5"/><path d="M336 38l4 10 9-6z" fill="url(#pg)"/>
-        </svg>
-      </div><small><span class="zh">1-bit 示意：摇杆调整太阳角度，影子随之变成可走的路</span><span class="en">1-bit sketch: the crank turns the sun, and shadows become paths</span></small></div>
-      <div>
-        <h3>Shadow Hop</h3>
-        <dl class="spec">
-          <dt><span class="zh">类型</span><span class="en">Type</span></dt><dd><span class="zh">个人游戏 · Duke GAMEDSGN 530 课程项目</span><span class="en">Solo game · Duke GAMEDSGN 530</span></dd>
-          <dt><span class="zh">平台</span><span class="en">Platform</span></dt><dd>Playdate · Lua · Playdate SDK</dd>
-          <dt><span class="zh">周期</span><span class="en">Length</span></dt><dd><span class="zh">约一个月</span><span class="en">About one month</span></dd>
-        </dl>
-        <p><span class="zh">一款 1-bit 俯视角游戏。玩家是一只只能活在黑暗里的影子精灵（一双眼睛），在影子之间跳跃前进。灵感来自《亥灵胎》（SCHiM）。</span><span class="en">A 1-bit top-down game. You are a shadow spirit, just a pair of eyes, that can only exist in darkness and hops from shadow to shadow. Inspired by SCHiM.</span></p>
-        <ul>
-          <li><span class="zh">核心改动：用 Playdate 的摇杆控制太阳角度，把影子“转”成能通过的路</span><span class="en">Core twist: the Playdate crank controls the sun angle, turning shadows into crossable paths</span></li>
-          <li><span class="zh">做了多个变体原型并测试，最终选定“玩家随移动的影子一起移动”的版本</span><span class="en">Prototyped and playtested several variants; shipped the one where the player rides the moving shadow</span></li>
-        </ul>
-      </div>
-    </article>
-</section>
-
-<section id="games">
-  <div class="sh pad"><h2><span class="zh">独立游戏</span><span class="en">Solo games</span></h2><p><span class="zh">策划、程序、美术均由我一人完成</span><span class="en">Design, code and art all by me</span></p></div>
-<article class="proj" id="p-behave">
-      <div class="figwrap"><div class="fig photo"><img src="behave-shot.jpg" alt="Behave! gameplay: a 2D adventure on a cinema screen, enemy vision cones in red, audience seats in front" loading="lazy" width="940" height="627"></div>
-      <span class="sub"><img src="behave-levels.jpg" alt="Behave! level layout sketches for levels 1 to 3" loading="lazy" width="1400" height="236"></span>
-      <small><span class="zh">上：实机画面，银幕上的 2D 冒险与影厅里的 3D 观众；下：三个关卡的平面草图</span><span class="en">Top: in-game, a 2D adventure on screen with a 3D audience; bottom: layout sketches of the three levels</span></small></div>
-      <div>
-        <h3>Behave!</h3>
-        <dl class="spec">
-          <dt><span class="zh">类型</span><span class="en">Genre</span></dt><dd><span class="zh">2D + 3D 冒险</span><span class="en">2D + 3D adventure</span></dd>
-          <dt><span class="zh">工具</span><span class="en">Tools</span></dt><dd>Unity · C#</dd>
-          <dt><span class="zh">时间</span><span class="en">When</span></dt><dd>2025.01 – 2025.06</dd>
-        </dl>
-        <p><span class="zh">玩家是电影里正在冒险的主角，要躲开银幕上的敌人，还要扛住影院观众的干扰。游戏借“打破第四面墙”，把拍屏、踢椅背、大声说话这些不文明观影行为直接做成玩法，让玩家亲身感受它们的影响。</span><span class="en">You are the hero inside the film, dodging enemies on screen while the cinema audience gets in your way. Breaking the fourth wall, the game turns filming the screen, kicking seats and talking loudly into mechanics, so players feel what that behaviour does.</span></p>
-        <ul>
-          <li><span class="zh">时停：每 7 秒一次，对应观众拍屏；躲进遮挡物（固定或可推动）就不会被“拍”到</span><span class="en">Time stop every 7 s stands for someone filming the screen; hide behind fixed or movable cover to avoid it</span></li>
-          <li><span class="zh">震屏：每 5 秒一次，对应踢前排椅背</span><span class="en">Screen shake every 5 s stands for seat kicking</span></li>
-          <li><span class="zh">观众噪音：每 3 秒随机一名观众开始吵闹，玩家用鼠标点击让他安静；吵闹人数超过 4 人，敌人就会发现主角</span><span class="en">Audience noise: every 3 s a random viewer gets loud and you click to quiet them; past 4 noisy viewers, enemies spot the hero</span></li>
-          <li><span class="zh">敌人视野可视化（射线 + 角度判定），用来控制节奏、营造紧张感</span><span class="en">Visible enemy vision cones (raycast + angle checks) set the pacing and tension</span></li>
-          <li><span class="zh">三关递进：拍屏 → 噪音 → 混合；根据试玩反馈调整了遮挡物位置</span><span class="en">Three levels build up: filming, noise, then both; cover placement tuned from playtests</span></li>
-        </ul>
-        <a class="vid" href="https://youtu.be/wzKVwS5KTT4" target="_blank" rel="noopener"><span class="zh">观看演示视频（YouTube）</span><span class="en">Watch the gameplay video (YouTube)</span> →</a>
-      </div>
-    </article>
-<article class="proj" id="p-tommy">
-      <div class="figwrap"><div class="fig photo"><img src="tommy-shop.jpg" alt="Tommy key art: a young man outside a cassette shop" loading="lazy" width="920" height="840" style="object-position:center 30%"></div>
-      <small><span class="zh">游戏美术：磁带店</span><span class="en">Game art: the cassette shop</span></small></div>
-      <div>
-        <h3>Tommy</h3>
-        <dl class="spec">
-          <dt><span class="zh">类型</span><span class="en">Genre</span></dt><dd><span class="zh">2D 叙事游戏</span><span class="en">2D narrative game</span></dd>
-          <dt><span class="zh">工具</span><span class="en">Tools</span></dt><dd>Unity · C#</dd>
-          <dt><span class="zh">时间</span><span class="en">When</span></dt><dd>2025.06 – 2025.09</dd>
-        </dl>
-        <p><span class="zh">主角 Tommy 是一家磁带店不会说话的店主，取自 The Who 的概念专辑《Tommy》。他用一台有魔力的随身听给来客放歌，帮他们面对内心、找回记忆，最后也治愈了自己。</span><span class="en">Tommy, taken from The Who's concept album, is the mute owner of a cassette shop. With a magical Walkman he plays songs that help visitors face themselves and recover memories, and in the end heals himself.</span></p>
-        <ul>
-          <li><span class="zh">核心机制：通过对话读出 NPC 的情绪，选对应情绪的磁带播放</span><span class="en">Core mechanic: read an NPC's mood from dialogue and play the tape with the right emotion</span></li>
-          <li><span class="zh">辅助机制：把两盘（或三盘）不同情绪的磁带合成新磁带，融合两种情绪</span><span class="en">Supporting mechanic: combine two or three tapes into a new one that blends their emotions</span></li>
-          <li><span class="zh">三关：教学关 → 帮矿工 Page 走出好友离世的悲伤 → 帮失忆的歌手 Ian 拼回记忆</span><span class="en">Three levels: tutorial, helping miner Page through grief, then helping amnesiac singer Ian piece his memories together</span></li>
-          <li><span class="zh">选曲贯穿 60 至 80 年代摇滚，每首歌都对应剧情和时代</span><span class="en">Every track, from 60s to 80s rock, is chosen to fit the story and its era</span></li>
-          <li><span class="zh">试玩后修改剧本：主角从 4 位减到 3 位，第二关主角由乐队成员改为矿工</span><span class="en">After playtests, cut the cast from four to three and rewrote level 2's lead from band member to miner</span></li>
-        </ul>
-      </div>
-    </article>
-<article class="proj" id="p-shoemaker">
-      <div class="figwrap"><div class="fig photo"><img src="shoemaker-cover.jpg" alt="Shoemaker cover: sketch-style material icons such as EVA, PEBA and Flyknit" loading="lazy" width="1400" height="788"></div>
-      <span class="sub"><img src="shoemaker-cards.jpg" alt="Shoemaker card faces: raw material and special material cards" loading="lazy" width="1400" height="271"></span>
-      <small><span class="zh">上：封面与材料图标；下：卡面设计，绿色为商业分，红色为艺术分</span><span class="en">Top: cover and material icons; bottom: card faces, green for commercial score, red for artistic score</span></small></div>
-      <div>
-        <h3>Shoemaker</h3>
-        <dl class="spec">
-          <dt><span class="zh">类型</span><span class="en">Genre</span></dt><dd><span class="zh">多人竞技桌游</span><span class="en">Competitive multiplayer board game</span></dd>
-          <dt><span class="zh">职责</span><span class="en">Role</span></dt><dd><span class="zh">策划、美术</span><span class="en">Design, art</span></dd>
-          <dt><span class="zh">时间</span><span class="en">When</span></dt><dd>2025.10 – 2025.11</dd>
-        </dl>
-        <p><span class="zh">玩家扮演跑鞋设计师，用手里的材料设计并制作鞋子。卡牌按真实跑鞋结构拆分为鞋面、中底、大底，再加上碳板、抗扭片这类特殊材料。</span><span class="en">Players are running-shoe designers who turn raw materials into finished shoes. Cards follow a real shoe's structure, upper, midsole and outsole, plus special parts such as carbon plates and torsion bars.</span></p>
-        <ul>
-          <li><span class="zh">三个阶段：轮抽选卡（设计）→ 放入工厂加工 → 制鞋结算</span><span class="en">Three phases: card drafting (design), factory processing, then shoemaking and scoring</span></li>
-          <li><span class="zh">计分鼓励平衡：商业分和艺术分差距越小，倍率越高</span><span class="en">Scoring rewards balance: the smaller the gap between commercial and artistic score, the higher the multiplier</span></li>
-          <li><span class="zh">共 4 次试玩（3 至 5 人局），据此把工厂清空奖励从 20 分降到 12 分等</span><span class="en">Four playtests at 3 to 5 players led to changes such as cutting the factory-clear bonus from 20 to 12</span></li>
-          <li><span class="zh">完整规则书 + 素描风格卡面，呼应真实球鞋设计稿</span><span class="en">Full rulebook and sketch-style card art echoing real sneaker design drafts</span></li>
-        </ul>
-      </div>
-    </article>
-</section>
-
-<style>
-.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.more article{padding:clamp(22px,3vw,36px) clamp(16px,3vw,44px);border-bottom:1px solid var(--line)}
-.more article+article{border-left:1px solid var(--line)}
-.more h3{font-size:22px;margin-bottom:6px}
-.more .k{font-size:13px;color:var(--mute);margin-bottom:12px}
-.more p{margin:0;font-size:15px;max-width:40em}
-@media(max-width:760px){.more{grid-template-columns:minmax(0,1fr)}.more article+article{border-left:0}}
-</style>
-<section>
-  <div class="sh pad"><h2 style="font-size:clamp(20px,2.2vw,28px)"><span class="zh">其他项目</span><span class="en">Other projects</span></h2></div>
-  <div class="more">
-      <article>
-        <h3>SEEK</h3>
-        <div class="k"><span class="zh">游戏提案 · Duke GAMEDSGN 530</span><span class="en">Game pitch · Duke GAMEDSGN 530</span></div>
-        <p><span class="zh">一座无法翻越的高山，三个时代的攀登者。每个时代的主角能力都在进步，但都没能登顶；后来的人能看到前人留下的岩钉、绳索和战斗痕迹。玩法是攀登加战斗，长矛和绳索两用。参考 Cairn、《旺达与巨像》《死亡搁浅》。</span><span class="en">One unclimbable mountain, three eras of climbers. Each era's protagonist is more capable, yet none reaches the summit; later climbers find the pitons, ropes and battle marks left by earlier ones. Climbing plus combat, with a spear and rope used for both. References: Cairn, Shadow of the Colossus, Death Stranding.</span></p>
-      </article>
-      <article>
-        <h3><span class="zh">Global Game Jam 恐怖关卡</span><span class="en">Global Game Jam horror level</span></h3>
-        <div class="k"><span class="zh">3D 关卡 · Game Jam</span><span class="en">3D level · Game Jam</span></div>
-        <p><span class="zh">三段式恐怖关卡：林间小路 → 林中木屋 → 迷宫，在限时 Jam 中完成。</span><span class="en">A three-part horror level, forest path to cabin in the woods to maze, made within the jam's time limit.</span></p>
-      </article>
+      <p class="hint" id="hint"></p>
+      <p class="now" id="now" aria-live="polite"></p>
+      <button class="skipintro" id="skipintro" type="button" data-t="skip">Skip intro</button>
+      <ol class="steps" id="steps"><li data-t="plan">Plan</li><li data-t="blockout">Blockout</li><li data-t="light">Lit scene</li></ol>
+      <p class="note" id="note" data-t="lightNote"></p>
     </div>
-</section>
+  </section>
 
-<style>
-.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,680px) minmax(0,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin-top:clamp(28px,4vw,56px)}
-.side{position:relative;min-height:200px}
-.side svg{position:absolute;inset:0;width:100%;height:100%;filter:url(#pen)}
-.col{background:var(--sand) var(--grain);border-left:1px solid var(--ink);border-right:1px solid var(--ink)}
-.lab{background:var(--ink);color:var(--paper);text-align:center;font:400 11px/1 "Michroma",sans-serif;letter-spacing:.2em;padding:7px 0}
-.col .in{padding:clamp(22px,3.4vw,44px)}
-.col h2{font-size:clamp(24px,3vw,36px);margin-bottom:18px}
-.col p{margin:0 0 14px}
-.tl{list-style:none;margin:8px 0 22px;padding:0;border-top:1px solid var(--ink)}
-.tl li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.tl time{white-space:nowrap;color:var(--mute);font-size:14px}
-.tl b{display:block;font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips span{border:1px solid var(--ink);padding:3px 12px;font-size:14px;background:var(--paper)}
-@media(max-width:860px){.about{grid-template-columns:minmax(0,1fr)}.side{display:none}.col{border:0}}
-</style>
-<section class="about" id="about">
-  <div class="side"><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="sideL" aria-hidden="true"></svg></div>
-  <div class="col">
-    <div class="lab"><span class="zh">关于我</span><span class="en">ABOUT</span></div>
-    <div class="in">
-      <h2><span class="zh">关于我</span><span class="en">About</span></h2>
-      <p><span class="zh">我是陈天雨，关卡策划。本科读电子工程，写过寄存器级的 STM32 嵌入式程序，所以对引擎和实现的边界比较有数；但我真正想做的是空间和体验：玩家走到哪里、看到什么、在什么时候心跳加速。</span><span class="en">I'm Tianyu Chen, a level designer. My undergraduate degree is in electronic engineering, including register-level STM32 programming, so I have a good sense of what's feasible in an engine. What I want to make is space and experience: where the player walks, what they see, and when their heart rate climbs.</span></p>
-      <p><span class="zh">我擅长平面布局草图，对画面和美术比较敏感。目前在找国内的关卡策划岗位，可在 2027 年 4 月至 8 月实习，倾向可转正的暑期实习。</span><span class="en">My strengths are 2D layout sketching and a good eye for visuals. I'm looking for level design roles in China and am available for an internship from April to August 2027, ideally one with a return offer.</span></p>
+  <section class="index" id="index">
+    <div class="wrap">
+      <h2 class="vh" data-t="all">All projects</h2>
+      <div class="brushbox" data-brush="WORK" data-size="150"></div>
+      <div class="cols"><ol class="rows" id="rows"></ol><div class="peek" id="peek" aria-hidden="true"></div></div>
     </div>
-    <div class="lab"><span class="zh">经历</span><span class="en">EXPERIENCE</span></div>
-    <div class="in">
-      <ul class="tl">
-        <li><time>2026 – 2028</time><div><b><span class="zh">杜克大学 Duke University</span><span class="en">Duke University</span></b><span class="zh">游戏设计、开发与创新 (GDDI) 工程硕士</span><span class="en">MEng, Game Design, Development &amp; Innovation (GDDI)</span></div></li>
-        <li><time>2026.05 – 08</time><div><b>贝塔游戏</b><span class="zh">关卡策划实习生</span><span class="en">Level Design Intern</span></div></li>
-        <li><time><span class="zh">本科</span><span class="en">Undergrad</span></time><div><b><span class="zh">中央兰开夏大学 UCLan（英国）</span><span class="en">University of Central Lancashire (UK)</span></b><span class="zh">电子工程</span><span class="en">Electronic Engineering</span></div></li>
-      </ul>
-      <div class="chips"><span>Unreal Engine 5</span><span>Blender</span><span>Unity · C#</span><span>Lua · Playdate SDK</span><span>C / C++</span><span>STM32</span><span class="zh">关卡白盒</span><span class="en">Level whiteboxing</span><span class="zh">平面布局草图</span><span class="en">2D layout sketching</span><span class="zh">竞品分析</span><span class="en">Competitor analysis</span><span class="zh">设计文档</span><span class="en">Design docs</span></div>
+  </section>
+
+  <footer class="end" id="end">
+    <div class="wrap">
+      <h2 class="vh" data-t="contact">Contact</h2>
+      <div class="brushbox" data-brush="CONTACT" data-size="140" data-tone="cream"></div>
+      <p class="say" data-t="contactLine"></p>
+      <ul id="links"></ul>
+      <button class="lang" type="button" data-lang></button>
     </div>
-  </div>
-  <div class="side"><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="sideR" aria-hidden="true"></svg></div>
-</section>
+  </footer>
 
-<style>
-.contact{padding-top:clamp(36px,5vw,72px);padding-bottom:clamp(28px,4vw,48px)}
-.contact .big2{overflow:hidden;margin-bottom:28px}
-.contact .big2 div{font:400 80px/1.05 "Michroma",sans-serif;white-space:nowrap;display:inline-block}
-.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--ink)}
-.links>*{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--ink);text-decoration:none;min-height:56px}
-.links>*:nth-child(2n){padding-left:20px;border-left:1px solid var(--ink)}
-.links a:hover .v{color:var(--acc)}
-.links .v{color:var(--mute);overflow-wrap:anywhere}
-.ft{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);padding-top:14px;padding-bottom:18px;border-top:1px solid var(--ink)}
-@media(max-width:600px){.links{grid-template-columns:minmax(0,1fr)}.links>*:nth-child(2n){padding-left:0;border-left:0}}
-</style>
-<section class="contact pad" id="contact">
-  <div class="big2"><div id="fit2" class="gt pt">LET'S BUILD LEVELS</div></div>
-  <div class="links">
-    <div><span><span class="zh">邮箱</span><span class="en">Email</span></span><span class="v"><span class="zh">待补充</span><span class="en">To be added</span></span></div>
-    <a href="https://asuka-42.github.io" target="_blank" rel="noopener"><span><span class="zh">作品集网址</span><span class="en">This portfolio</span></span><span class="v">asuka-42.github.io</span></a>
-    <a href="https://asukalib.framer.website" target="_blank" rel="noopener"><span><span class="zh">旧版作品集（Framer）</span><span class="en">Previous portfolio (Framer)</span></span><span class="v">asukalib.framer.website</span></a>
-    <a href="https://youtu.be/wzKVwS5KTT4" target="_blank" rel="noopener"><span><span class="zh">Behave! 演示视频</span><span class="en">Behave! gameplay video</span></span><span class="v">YouTube</span></a>
-  </div>
-</section>
-<footer class="ft pad"><span>© 2026 <span class="zh">陈天雨</span><span class="en">Tianyu Chen</span></span><span><span class="zh">铅笔线稿 · 手工搭建</span><span class="en">Pencil line art · built by hand</span></span></footer>
-</div>
+  <section class="me" id="me" aria-labelledby="meh">
+    <svg class="route merail" id="merail" aria-hidden="true"></svg>
+    <div class="bio">
+      <h2 class="vh" id="meh" data-t="about">About me</h2>
+      <div class="brushbox" data-brush="ABOUT ME" data-size="170" data-nowrap></div>
+      <ol class="hist" id="hist"></ol>
+    </div>
+    <div class="mods" id="mods"><div class="tabs" id="tabs" role="tablist"><span class="pre" id="pre"></span><i class="box" aria-hidden="true"></i></div><div class="panes" id="panes"></div></div>
+  </section>
+  <svg class="route" id="route" aria-hidden="true"><path class="r"/><path class="tri"/></svg>
+</main>
 
-<script>
-{
-const root=document.documentElement;
-const btn=document.getElementById('lang');
-const projects=[
- {id:'p-triage',zh:'《分诊》',en:'Triage',kz:'个人关卡 · TLOU 世界观',ke:'Solo level · TLOU world',s:'Blender · UE5',y:'2026'},
- {id:'p-mural',zh:'壁画工作室',en:'The Mural Studio',kz:'个人关卡白盒 · 战神',ke:'Solo whitebox · God of War',s:'UE5',y:'2026'},
- {id:'p-lamp',zh:'《归人的灯》',en:"The Returner's Lamp",kz:'3D 关卡 · 约顿海姆',ke:'3D level · Jotunheim',s:'3D level',y:'2026'},
- {id:'p-pan',zh:'Please Act Normal',en:'Please Act Normal',kz:'团队毕设 · 关卡与内容',ke:'Capstone · level & content',s:'UE5',y:'2026 –'},
- {id:'p-tri',zh:'TriPeaks 纸牌',en:'TriPeaks Solitaire',kz:'实习 · 400+ 关卡',ke:'Internship · 400+ levels',s:'Mobile',y:'2026'},
- {id:'p-shadow',zh:'Shadow Hop',en:'Shadow Hop',kz:'个人游戏 · 1-bit',ke:'Solo game · 1-bit',s:'Playdate · Lua',y:'2026'},
- {id:'p-behave',zh:'Behave!',en:'Behave!',kz:'独立游戏 · 2D + 3D 冒险',ke:'Solo game · 2D + 3D adventure',s:'Unity · C#',y:'2025'},
- {id:'p-tommy',zh:'Tommy',en:'Tommy',kz:'独立游戏 · 叙事',ke:'Solo game · narrative',s:'Unity · C#',y:'2025'},
- {id:'p-shoemaker',zh:'Shoemaker',en:'Shoemaker',kz:'桌游 · 多人竞技',ke:'Board game · competitive',s:'Cards · rulebook',y:'2025'}
-];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const idx=document.getElementById('idx');
-function renderIdx(){const en=root.dataset.lang==='en';idx.innerHTML=projects.map(p=>`<li><a href="#${p.id}"><span class="t">${esc(en?p.en:p.zh)}</span><span class="k">${esc(en?p.ke:p.kz)}</span><span class="s">${esc(p.s)}</span><span class="y">${esc(p.y)}</span><span class="ar" aria-hidden="true">→</span></a></li>`).join('')}
+<div class="view" id="view" hidden></div>
 
-const hs=document.getElementById('hero');
-const GRAD=w=>`<stop offset="0" stop-color="#8c7056"/><stop offset="1" stop-color="#5c4a3b"/>`;
-let lastW=0,grainTile=null;
-function makeGrain(){const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),im=g.createImageData(160,160);let s=97;const r=()=>(s=s*16807%2147483647)/2147483647;
-  for(let i=0;i<im.data.length;i+=4){const v=r();im.data[i+3]=v<.42?Math.round(150+r()*105):Math.round(r()*40)}g.putImageData(im,0,0);return c}
-function drawHero(){
-  const W=hs.clientWidth,H=hs.clientHeight;if(!W||!H||Math.abs(W-lastW)<2)return;lastW=W;
-  const dpr=Math.min(2,window.devicePixelRatio||1);hs.width=Math.round(W*dpr);hs.height=Math.round(H*dpr);
-  const c=hs.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);c.lineCap='round';c.lineJoin='round';
-  let seed=11;const r=()=>(seed=seed*16807%2147483647)/2147483647;
-  const narrow=W<600,hz=H*.38,N=narrow?28:42;
-  const gr=c.createLinearGradient(0,0,W,H*.5);[[0,'#a7845f'],[.5,'#8a6a4c'],[1,'#5f4b3b']].forEach(([o,col])=>gr.addColorStop(o,col));
-  const f=(x,t)=>Math.sin(x*.0042+t*2.1)+Math.sin(x*.0107-t*3.3)*.55+Math.sin(x*.023+t*5.2)*.22;
-  const yAt=(x,t)=>hz+Math.pow(t,1.7)*(H-hz+12)+f(x,t)*(4+t*H*.085);
-  // one pencil stroke: two passes, pressure varies, occasional lifts
-  function pencil(pts,w,a,style){
-    c.strokeStyle=style||gr;
-    for(let pass=0;pass<2;pass++){
-      const ox=(r()-.5)*1.4,oy=(r()-.5)*1.4,pa=pass?a*.55:a;
-      let pr=.6+r()*.5;
-      for(let i=1;i<pts.length;i++){
-        pr+= (r()-.5)*.25;pr=Math.max(.35,Math.min(1.15,pr));
-        if(r()<.015)continue;
-        c.globalAlpha=pa*(.55+.45*r());c.lineWidth=w*pr;
-        c.beginPath();c.moveTo(pts[i-1][0]+ox+(r()-.5)*.5,pts[i-1][1]+oy+(r()-.5)*.5);c.lineTo(pts[i][0]+ox+(r()-.5)*.5,pts[i][1]+oy+(r()-.5)*.5);c.stroke();
-      }
-    }
-    c.globalAlpha=1;
-  }
-  const seg=(x1,y1,x2,y2,n=8)=>{const p=[];for(let i=0;i<=n;i++){const k=i/n;p.push([x1+(x2-x1)*k+(r()-.5)*.8,y1+(y2-y1)*k+(r()-.5)*.8])}return p};
-  // sky hatching
-  for(let i=0;i<(narrow?80:170);i++){const x=r()*W*.62,y=r()*hz*.85,l=8+r()*26;pencil(seg(x,y,x+l,y-l*.5,3),.9,.28)}
-  // moons, drawn twice like a sketch
-  const R=Math.min(W,H)*.075,mxm=W*(narrow?.3:.8),mym=hz*.44;
-  [[mxm,mym,R,1.3],[mxm+R*1.9,mym+R*.7,R*.36,1.1]].forEach(([x,y,rr,w])=>{for(let k=0;k<2;k++){const p=[],st=r()*6.3,rad=rr*(1+(r()-.5)*.05);for(let a=0;a<=6.6;a+=.12)p.push([x+Math.cos(a+st)*rad,y+Math.sin(a+st)*rad]);pencil(p,w,.6,'#5a4e44')}});
-  // dune contours
-  const step=narrow?7:9;
-  for(let k=0;k<N;k++){const t=k/(N-1),p=[];for(let x=-10;x<=W+10;x+=step)p.push([x,yAt(x,t)+(r()-.5)*.8]);pencil(p,.7+t*1.3,.35+.6*t)}
-  // monolith: erase behind it, then outline and hatch
-  const mx=W*(narrow?.68:.64),tb=.36,mw=Math.max(28,W*.04),yb=yAt(mx,tb)+2,mh=Math.min(H*.36,yb-H*.12),dp=mw*.42;
-  const x0=mx-mw/2,x1=mx+mw/2,yt=yb-mh;
-  c.save();c.globalCompositeOperation='destination-out';c.beginPath();c.moveTo(x0,yb);c.lineTo(x0,yt);c.lineTo(x0+dp,yt-dp*.45);c.lineTo(x1+dp,yt-dp*.45);c.lineTo(x1+dp,yb-dp*.45);c.lineTo(x1,yb);c.closePath();c.fill();c.restore();
-  // long shadow hatching on the sand
-  for(let i=0;i<26;i++){const k=i/25,sx=x0-k*W*.19,sy=yb+3+k*7;pencil(seg(sx,sy-3,sx+mw*.9*(1-k*.6),sy-1,3),.8,.4)}
-  // side face hatching
-  for(let x=x1+3;x<x1+dp-1;x+=3.2){const kk=(x-x1)/dp;pencil(seg(x,yt-dp*.45*kk+2,x,yb-dp*.45*kk-2,10),.8,.5,'#2e2924')}
-  const GR='#2e2924';const L=(a,b,cc,d,w=1.5)=>pencil(seg(a-(cc-a)*.04,b-(d-b)*.04,cc+(cc-a)*.04,d+(d-b)*.04,14),w,.95,GR);
-  L(x0,yt,x0,yb);L(x1,yt,x1,yb);L(x0,yt,x1,yt);L(x0,yb,x1,yb);L(x0,yt,x0+dp,yt-dp*.45,1.2);L(x1,yt,x1+dp,yt-dp*.45,1.2);L(x0+dp,yt-dp*.45,x1+dp,yt-dp*.45,1.2);L(x1+dp,yt-dp*.45,x1+dp,yb-dp*.45,1.2);L(x1,yb,x1+dp,yb-dp*.45,1.2);
-  // tiny figure in graphite
-  const fx=x0-mw*1.7,fy=yAt(fx,tb)+2,s=Math.max(.8,H/520),ink='#2a241f';
-  c.fillStyle=ink;c.globalAlpha=.9;c.beginPath();c.arc(fx,fy-15*s,2.2*s,0,7);c.fill();c.globalAlpha=1;
-  pencil(seg(fx,fy-12.5*s,fx,fy-5.5*s,4),1.3,.95,ink);pencil(seg(fx,fy-5.5*s,fx-2*s,fy,3),1.2,.95,ink);pencil(seg(fx,fy-5.5*s,fx+2*s,fy,3),1.2,.95,ink);
-  pencil(seg(fx,fy-10*s,fx-2.4*s,fy-6*s,3),1.1,.9,ink);pencil(seg(fx,fy-10*s,fx+2.4*s,fy-6.4*s,3),1.1,.9,ink);pencil(seg(fx+2,fy+.5,fx-W*.05,fy+3.5,6),1.8,.3,ink);
-  // critical path: dotted pencil marks
-  const sx=W*(narrow?.12:.22),sy=H-4,ex=fx-6,ey=fy+1,c1=[sx+W*.08,H*.86],c2=[fx-W*.16,fy+H*.16];
-  for(let i=0;i<=46;i++){const u=i/46,v=1-u,x=v*v*v*sx+3*v*v*u*c1[0]+3*v*u*u*c2[0]+u*u*u*ex,y=v*v*v*sy+3*v*v*u*c1[1]+3*v*u*u*c2[1]+u*u*u*ey;pencil(seg(x,y,x+2.2,y-.8,2),1.8,.85,'#b8532a')}
-  // paper tooth: erode everything with grain
-  if(!grainTile)grainTile=makeGrain();
-  c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='destination-out';c.globalAlpha=.55;c.fillStyle=c.createPattern(grainTile,'repeat');c.fillRect(0,0,hs.width,hs.height);c.restore();
-}
-const roH=new ResizeObserver(drawHero);roH.observe(hs);
-
-function fit(id){const el=document.getElementById(id);if(!el)return;const box=el.parentElement;el.style.fontSize='100px';const w=el.scrollWidth,a=box.clientWidth-(parseFloat(getComputedStyle(box).paddingLeft)+parseFloat(getComputedStyle(box).paddingRight));if(w>0)el.style.fontSize=Math.max(16,Math.floor(100*a/w*.995))+'px'}
-const fitAll=()=>{fit('fit');fit('fit2')};
-const roF=new ResizeObserver(fitAll);roF.observe(document.body);
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
-
-function sides(){
-  const mk=(mir)=>{let d='';for(let i=0;i<=10;i++){const y=i*10;const ye=50+(y-50)*2.2;d+=mir?`M0 ${y}L100 ${ye}`:`M0 ${ye}L100 ${y}`}
-    [12,30,52,78].forEach(x=>{d+=`M${mir?100-x:x} -10V110`});
-    return `<path d="${d}" fill="none" stroke="url(#sg)" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".7"/>`};
-  const g=`<defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1">${GRAD()}</linearGradient></defs>`;
-  document.getElementById('sideL').innerHTML=g+mk(false);
-  document.getElementById('sideR').innerHTML=g.replace('id="sg"','id="sg2"')+mk(true).replace('url(#sg)','url(#sg2)');
-}
-sides();
-
-function drawTri(){
-  const s=document.getElementById('tripeaks');if(!s)return;const cw=34,chh=46,ox=40,oy=22;let out='<defs><pattern id="back" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1.4" opacity=".45"/></pattern></defs>';
-  const card=(x,y,up,lab)=>`<rect x="${x}" y="${y}" width="${cw-4}" height="${chh-4}" rx="3" fill="${up?'var(--room)':'url(#back)'}" stroke="currentColor" stroke-width="1.5"/>${up?`<text x="${x+(cw-4)/2}" y="${y+(chh-4)/2+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${lab[1]?'var(--acc)':'var(--ink)'}" font-family="Michroma, sans-serif">${lab[0]}</text>`:''}`;
-  for(let k=0;k<3;k++)out+=card(ox+(3*k+1.5)*cw,oy,0);
-  for(let k=0;k<3;k++)for(let j=1;j<=2;j++)out+=card(ox+(3*k+j)*cw,oy+chh*.5,0);
-  for(let i=0;i<9;i++)out+=card(ox+(i+.5)*cw,oy+chh,0);
-  const base=['7','8','K','2','9','5','Q','4','10','6'],red=[0,1,0,1,0,0,1,0,1,0];
-  for(let i=0;i<10;i++)out+=card(ox+i*cw,oy+chh*1.5,1,[base[i],red[i]]);
-  out+=card(ox+3.5*cw,oy+chh*3,0)+card(ox+3.5*cw+4,oy+chh*3-3,0)+card(ox+5.2*cw,oy+chh*3,1,['8',1]);
-  out+=`<path d="M${ox+5.2*cw+15} ${oy+chh*3-8}C${ox+5*cw} ${oy+chh*2.5} ${ox+1.5*cw} ${oy+chh*2.6} ${ox+1.5*cw} ${oy+chh*2.5}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="6 5"/>`;
-  s.innerHTML=out;
-}
-drawTri();
-
-function setLang(l){
-  root.dataset.lang=l;root.lang=l==='en'?'en':'zh-CN';btn.textContent=l==='en'?'中文':'EN';
-  try{localStorage.setItem('tc-lang',l)}catch(e){}
-  renderIdx();fitAll();
-}
-let saved='zh';try{saved=localStorage.getItem('tc-lang')||'zh'}catch(e){}
-setLang(saved);
-btn.addEventListener('click',()=>setLang(root.dataset.lang==='en'?'zh':'en'));
-}
-</script>
+<script src="js/content.js"></script>
+<script src="js/strokes.js"></script>
+<script src="js/brush.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/book.js"></script>
+<script src="js/wheel.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>
