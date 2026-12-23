@@ -53,7 +53,7 @@
   // The route runs down the left margin of every page, with one ring per section
   function route() {
     const wrap = root.querySelector('.vw'), svg = root.querySelector('svg.route'); if (!wrap || !svg) return;
-    const R = wrap.getBoundingClientRect(), W = R.width, H = wrap.scrollHeight, narrow = W < 760, x = narrow ? 18 : Math.max(26, Math.round(W * .052)), nav = 92;
+    const R = wrap.getBoundingClientRect(), W = R.width, H = wrap.scrollHeight, narrow = matchMedia('(max-width: 820px)').matches, x = narrow ? 18 : Math.max(26, Math.round(W * .052)), nav = 92;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px';
     const secs = [...root.querySelectorAll('.sec')], top = root.querySelector('.secs').getBoundingClientRect().top - R.top, hd = root.querySelector('.hd').getBoundingClientRect(), bx = W - (narrow ? 12 : Math.max(16, W * .013)), ye = H - (narrow ? 70 : 96);
     const P = [[bx, -4], [bx, nav + 26], [x, nav + 26], [x, ye], [narrow ? x + 30 : W * .27, ye]];
