@@ -4,23 +4,24 @@
    The red line starts at the point of the sword. All positions are in picture units (the painting is 2081 wide). */
 (function () {
   const L = {                   // x, y, w, h of every layer
-    base: [0, 400, 1880, 2220], hand: [1553, 1103, 272, 259], shirt: [508, 1152, 758, 918], sword: [108, 2052, 1062, 776], face: [771, 618, 381, 333],
+    base: [0, 400, 1880, 2220], hand: [1553, 1103, 272, 259], shirt: [508, 1152, 758, 918], sword: [9, 1980, 1161, 848], face: [771, 618, 381, 333],
     box: [1492, 1484, 347, 448], con: [1521, 1974, 289, 495], rec: [1417, 2514, 498, 399], 'in-box': [1597, 1498, 114, 48], 'in-con': [1597, 1987, 114, 48], 'in-rec': [1597, 2530, 114, 48], end: [1603, 2889, 103, 98], tail: [1346, 1115, 378, 194], label: [1728.2, 2717.1, 56.5]
   };
-  const CX = 1654, WR = 62, END = 2912, LOW = 2976, TOP = 440, TIP = [1165, 2822], HILT = [165, 2122], START = [.836, .853], TITLE = 252 / 597, RING = 1903;
+  const CX = 1654, WR = 62, END = 2912, LOW = 2976, TOP = 440, TIP = [1165, 2822], HILT = [60, 2050], START = [.836, .853], TITLE = 252 / 597, LEFT = -8;      // LEFT: the whole hilt stays on the screen
   // the things from top to bottom: where the rope goes in, their middle, right and lower edge
   const THING = { cart2: { n: 'box', hole: 1506.7, mid: 1694, edge: 1794, low: 1888, half: 142 }, cart1: { n: 'con', hole: 1995.2, mid: 2208, edge: 1766, low: 2426, half: 112 }, disc: { n: 'rec', hole: 2538.7, mid: 2717, edge: 1873, low: 2870, half: 215 } }, ORDER = ['cart2', 'cart1', 'disc'];
   const { clamp, mix, ss } = window.M;
 
   window.David = function (S, G) {
-    const F = { things: THING, T: 0, k: .2, x0: 0, y0: 0, lab: 84 }; let page = null, cam = 0, title = [0, 0, 1, 1], drop = 44;
+    const F = { things: THING, T: 0, k: .2, x0: 0, y0: 0, lab: {} }; let page = null, cam = 0, title = [0, 0, 1, 1], drop = 44;
 
     /* ---------- where everything stands on the screen ---------- */
+    const room = (id, w) => w - 12 - (F.lab[id] || 84);      // from the left edge of the screen to the ring of a thing, with its name beside it
     F.layout = () => {
       const w = S.vw, h = S.vh, tw = Math.min(w * .92, w > 600 ? Math.max(552, h * .54) : h * .62), ty = clamp(h * .115, 68, 150); title = [(w - tw) / 2, ty, tw, tw * TITLE];
-      const top = ty + tw * TITLE + 6, low = LOW - TIP[1], kh = Math.min((h - top - 78) / (TIP[1] - TOP), (h - top - 56) / (LOW - TOP)), kw = (w - 12 - F.lab) / (RING - 193); F.k = Math.max(.06, Math.min(kh, kw));
+      const top = ty + tw * TITLE + 6, low = LOW - TIP[1], kh = Math.min((h - top - 78) / (TIP[1] - TOP), (h - top - 56) / (LOW - TOP)), kw = Math.min(...ORDER.map(id => room(id, w) / (THING[id].edge + 30 - LEFT))); F.k = Math.max(.06, Math.min(kh, kw));
       const least = Math.max(44, low * F.k + 22), extra = Math.max(0, h - top - 34 - least - (TIP[1] - TOP) * F.k); drop = least + Math.min(18, extra * .12);
-      F.y0 = top + Math.min(extra * .42, h * .09) - TOP * F.k; F.x0 = Math.max(RING - (w - 12 - F.lab) / F.k, TIP[0] - w / 2 / F.k); F.T = h * 1.08;      // where there is room the line runs down the middle
+      F.y0 = top + Math.min(extra * .42, h * .09) - TOP * F.k; F.x0 = Math.max(...ORDER.map(id => THING[id].edge + 30 - room(id, w) / F.k), TIP[0] - w / 2 / F.k); F.T = h * 1.08;      // where there is room the line runs down the middle
     };
     const at = F.at = (x, y) => [(x - F.x0) * F.k, F.y0 + y * F.k - cam];
     F.uv = (X, Y) => { const b = L.base, x = X / F.k + F.x0, y = (Y + cam - F.y0) / F.k, f = L.face; return { pt: [(x - b[0]) / b[2], (y - b[1]) / b[3]], face: [(x - f[0]) / f[2], (y - f[1]) / f[3]] }; };
@@ -64,7 +65,7 @@
     }
     F.back = st => {
       if (cam > S.vh * 1.05) return; const g = st.dawn, on = clamp(st.p.cart1, 0, 1);
-      G.draw('base', ['dbase'], { uGain: 1, uDawn: st.dawn, uWarm: st.warm, uPt: st.pt, uView: [.847, 1], uSun: [.30, .30], uEdge: clamp(-F.x0 / 60, 0, 1) * .085 }, G.quad(rect(L.base)), G.Q);
+      G.draw('base', ['dbase'], { uGain: 1, uDawn: st.dawn, uWarm: st.warm, uPt: st.pt, uView: [.847, 1], uSun: [.30, .30], uEdge: F.x0 < 0 ? .034 + clamp(-F.x0 / 60, 0, 1) * .051 : 0 }, G.quad(rect(L.base)), G.Q);
       paint('shirt', st, st.p.robe); paint('sword', st, st.p.quill);
       if (on > 0) {           // from the bottom up: every thing lies over the rope that comes out below it, and the rope goes into the opening on its upper edge
         plain('tail', rect(L.tail), g, on); cord(THING.disc.mid, END, face(2), face(2), dy[2], dy[2], false, g, on); plain('end', rect(L.end, (x, y) => [x + wave(END), y + dy[2]]), g, on);

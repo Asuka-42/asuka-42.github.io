@@ -18,6 +18,11 @@
   })();
 
   /* ---------- words ---------- */
+  const line = (d, c) => `<svg viewBox="0 0 24 24"${c || ''} aria-hidden="true">${d}</svg>`, SIGN = {
+    mail: line('<path d="M3 5.5h18v13H3zM3.4 6l8.6 7 8.6-7"/>'),
+    phone: line('<path d="M21 16.4v2.7a1.9 1.9 0 0 1-2 1.9C10.700 20.500 3.500 13.300 3 5a1.900 1.900 0 0 1 1.900-2h2.700a1.800 1.800 0 0 1 1.800 1.600c.1.900.3 1.700.6 2.500a1.800 1.800 0 0 1-.4 1.900L8.500 10.100a14.400 14.400 0 0 0 5.400 5.400l1.100-1.100a1.800 1.800 0 0 1 1.900-.4c.8.300 1.600.5 2.500.6a1.800 1.800 0 0 1 1.600 1.800z"/>'),
+    wechat: line('<path d="M9.300 15.600a8.600 8.600 0 0 1-2.100-.3L4.500 16.700l.6-2.400A5.700 5.700 0 0 1 2.300 9.500C2.300 6.200 5.400 3.600 9.200 3.600c3.400 0 6.200 2 6.800 4.900M15.700 9.900c3.300 0 6 2.200 6 4.900 0 1.600-.9 3-2.300 3.900l.5 2-2.300-1.200c-.6.1-1.200.2-1.900.2-3.300 0-6-2.200-6-4.900s2.700-4.900 6-4.900zM6.900 8.100v.1M11.500 8.100v.1M13.700 13.500v.1M17.700 13.500v.1"/>'),
+    copy: line('<path class="sq" d="M8.500 8.500h12v12h-12zM15.500 8V3.500h-12v12H8"/><path class="ok" d="M4 12.800l5.400 5.400L20.500 6.500"/>', ' class="two"') };
   const HIT = { disc: [290, 412, 146, 118], cart1: [238, 366, 80, 158], cart2: [148, 412, 104, 134], quill: [690, 326, 96, 222], face: [1140, 318, 176, 138], book: [690, 548, 560, 190] };
   // where the ring of each label sits: on the edge of the thing it belongs to
   const TAG = { disc: [423, 436], cart1: [305, 363], cart2: [155, 413], face: [1291, 340], book: [793, 712] }, wide = {};
@@ -29,14 +34,14 @@
     for (const k in wide) delete wide[k]; for (const k in name) { const b = $('#t-' + k); b.querySelector('span').textContent = T(name[k]); }
     if (G && G.tall) sizes(); $('#t-cart1').href = '#' + part('cart1').hash; $('#t-cart2').href = '#' + part('cart2').hash;
     now.textContent = playing ? T(U.playing) + (S.music.title ? `: ${T(S.music.title)}` : '') : ''; doc.classList.toggle('singing', playing); if (playing) doc.classList.add('sung'); $('.brand').title = T(U.toHome); const bk = $('#back'); if (bk) { bk.title = T(U.toHome); bk.setAttribute('aria-label', T(U.toHome)); bk.querySelector('b').textContent = T(U.home); } $('.brand').setAttribute('aria-label', S.name + ', ' + T(U.home)); $('#mute').title = T(playing ? U.mute : U.unmute); $('#mute').setAttribute('aria-label', $('#mute').title);
-    $('#links').innerHTML = `<li>${S.email ? `<a href="mailto:${S.email}">${S.email}</a>` : `<span class="tba">${T(U.emailTba)}</span>`}</li>` + S.links.map(l => `<li><a href="${l.url}">${l.label}</a></li>`).join('');
+    $('#links').innerHTML = [['mail', S.email], ['phone', S.phone], ['wechat', S.wechat]].filter(r => r[1]).map(([k, v]) => `<li><button type="button" class="cp" data-copy="${v}" aria-label="${T(U.copy)} ${T(U[k])} ${v}"><i class="sign">${SIGN[k]}</i><span class="k">${T(U[k])}<small></small></span><span class="v">${v}</span>${SIGN.copy}</button></li>`).join('') + '<li class="told" role="status"></li>';
     ROWS.length = 0; const row = (id, k) => { const p = S.projects.find(q => q.id === id), i = ROWS.push(p) - 1; return `<li><a href="#work-${p.id}" data-i="${i}"><span class="n">${String(k + 1).padStart(2, '0')}</span><b>${window.esc(T(p.name))}</b><span class="k">${window.esc(T(p.kind))}</span><span class="w">${window.esc(T(p.when))}</span></a></li>`; };
     $('#rows').innerHTML = S.groups.map(g => `<li class="part" id="part-${g.id}"><h3>${window.esc(T(g.name))}</h3><ol>${g.items.map(row).join('')}</ol></li>`).join('');
     if (book) book.fill(); window.Me.words();
   }
 
   // an upright screen leaves room beside the rope for the longest name
-  function sizes() { const w = k => $('#t-' + k).querySelector('span').offsetWidth; G.fig.lab = Math.max(w('cart1'), w('cart2'), w('disc')) - 9; G.fig.book = w('book'); G.fig.layout(); pin.style.setProperty('--tip', G.fig.spots().book.tag[0] + 'px'); dirty = 3; }
+  function sizes() { const w = k => $('#t-' + k).querySelector('span').offsetWidth; for (const k of ['cart1', 'cart2', 'disc']) G.fig.lab[k] = w(k) - 9; G.fig.book = w('book'); G.fig.layout(); pin.style.setProperty('--tip', G.fig.spots().book.tag[0] + 'px'); dirty = 3; }
 
   /* ---------- state of every object ---------- */
   const st = { dawn: 0, warm: 0, pt: [.5, .5], time: 0, seed: 0, wet: -1, quill: 0, wipe: [0, 0, 0, 0], leaves: [], clear: false, boil: { title: 0, face: 0, robe: 0 }, disc: { a: 0, v: 0, up: 0, w: 0, y: 0, rot: 0, size: 1, on: 0 }, cart1: { up: 0, w: 0, y: 0, rot: 0, size: 1, on: 0 }, cart2: { up: 0, w: 0, y: 0, rot: 0, size: 1, on: 0 }, line: { a: 0, drop: 1, b: 0, tail: 0 },
@@ -118,10 +123,12 @@
 
   /* ---------- scroll ---------- */
   const vh = () => pin.clientHeight || innerHeight; let auto = 0;
+  const PACE = .6;                          // speed of the ride after a click on the book: 1 takes 6.4 seconds, .6 takes 10.7
+  const rise = p => 1 - .3 * ss(1.9, 2.1, p) * (1 - ss(2.95, 3.15, p));        // where the walls rise out of the plan it runs another 30 percent slower
   function ride(to) {                       // the camera ride: scrolls by itself, any input takes over
-    const y0 = scrollY, y1 = stage.offsetTop + to * vh(); if (window.CALM) { scrollTo(0, y1); return; } const d = 1000 * clamp(Math.abs(y1 - y0) / vh() * 1.12, 1.2, 6.4), t0 = performance.now(), id = ++auto;
+    const y0 = scrollY, y1 = stage.offsetTop + to * vh(); if (window.CALM) { scrollTo(0, y1); return; } const d = 1000 / PACE * clamp(Math.abs(y1 - y0) / vh() * 1.12, 1.2, 6.4), id = ++auto; let u = 0, was = performance.now();
     const stop = () => { auto++; }; ['wheel', 'touchstart', 'keydown'].forEach(n => addEventListener(n, stop, { passive: true, once: true }));
-    const step = n => { if (id !== auto) return; const k = Math.min(1, (n - t0) / d), e = k < .5 ? 2 * k * k * (1.15 - .3 * k) : 1 - Math.pow(-2 * k + 2, 2) / 2 * (1.15 - .3 * (1 - k)); scrollTo(0, y0 + (y1 - y0) * e); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+    const step = n => { if (id !== auto) return; u += clamp(n - was, 0, 100) * rise((scrollY - stage.offsetTop) / vh()); was = n; const k = Math.min(1, u / d), e = k < .5 ? 2 * k * k * (1.15 - .3 * k) : 1 - Math.pow(-2 * k + 2, 2) / 2 * (1.15 - .3 * (1 - k)); scrollTo(0, y0 + (y1 - y0) * e); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
   }
   addEventListener('scroll', () => { dirty = 3; }, { passive: true });
 
@@ -239,6 +246,13 @@
   const PARTS = [stage, $('#index'), $('#end'), $('#me'), $('#mods')], size = () => innerWidth + ' ' + pin.clientHeight; let seat = null, sized = size(), frozen = false;
   function note() { if (frozen || doc.classList.contains('inview')) return; for (const e of PARTS) { const r = e.getBoundingClientRect(); if (r.top <= 2) seat = [e, Math.max(0, -r.top) / r.height]; } }
   function back() { if (size() === sized) return false; sized = size(); if (!seat) return false; const r = seat[0].getBoundingClientRect(); scrollTo(0, r.top + scrollY + seat[1] * r.height); tS = (scrollY - stage.offsetTop) / vh(); drawRoute(); return true; }
+  // a click on a contact copies it. Browsers without the clipboard get the older way, and if that is refused too, the text stays selected
+  $('#links').addEventListener('click', async e => {
+    const b = e.target.closest('.cp'); if (!b) return; let ok = true;
+    try { await navigator.clipboard.writeText(b.dataset.copy); } catch (x) { const r = document.createRange(), g = getSelection(); r.selectNodeContents(b.querySelector('.v')); g.removeAllRanges(); g.addRange(r); try { ok = document.execCommand('copy'); } catch (y) { ok = false; } if (ok) g.removeAllRanges(); }
+    if (!ok) return; $('#links').querySelectorAll('.cp').forEach(o => { o.classList.toggle('done', o === b); o.querySelector('small').textContent = o === b ? T(U.copied) : ''; }); $('.told').textContent = T(U.copied) + ' ' + b.dataset.copy;
+    clearTimeout(b.t); b.t = setTimeout(() => { b.classList.remove('done'); b.querySelector('small').textContent = ''; }, 2200);
+  });
   addEventListener('scroll', note, { passive: true });
   let rt = 0; addEventListener('resize', () => { frozen = true; clearTimeout(rt); rt = setTimeout(() => { if (doc.classList.contains('inview')) window.Pages.route(); else { relay(); back(); } frozen = false; }, 120); });
   const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
@@ -246,7 +260,7 @@
   const A = 'assets/', V2 = A + 'dav/', FLAT = ['ink', 'route', 'paper', 'disc', 'cart1', 'cart2', 'label', 'dbox', 'dcon', 'drec', 'din-box', 'din-con', 'din-rec', 'dend', 'dtail', 'dhand', 'dlabel', 'drope'], got = {};
   const BOTH = [['paper', A + 'med-paper.webp'], ['ink', A + 'med-ink.webp'], ['inkO', A + 'med-ink-order.png'], ['route', A + 'med-line.webp'], ['routeO', A + 'med-line-order.png'], ['title', A + 'title.webp'], ['titleO', A + 'title-order.png']];
   const SETS = { false: [['painting', A + 'painting.jpg'], ['whitequill', A + 'white-quill.jpg'], ['disc', A + 'cut-rec.webp'], ['cart1', A + 'cut-con.webp'], ['cart2', A + 'cut-box.webp'], ['label', A + 'cut-label.webp'], ...['robe', 'face', 'quill'].flatMap(k => [[k, A + k + '.webp'], [k + 'O', A + k + '-order.png']])],
-    true: [['dbase', V2 + 'base.jpg'], ...['shirt', 'sword', 'face'].flatMap(k => [['d' + k, V2 + k + '.webp'], ['d' + k + 'O', V2 + k + '-order.png']]), ...['hand', 'box', 'con', 'rec', 'in-box', 'in-con', 'in-rec', 'end', 'label', 'tail', 'rope'].map(k => ['d' + k, V2 + k + '.webp'])] };
+    true: [['dbase', V2 + 'base.jpg'], ...[['shirt', 'shirt'], ['sword', 'blade'], ['face', 'face']].flatMap(([k, f]) => [['d' + k, V2 + f + '.webp'], ['d' + k + 'O', V2 + f + '-order.png']]), ...['hand', 'box', 'con', 'rec', 'in-box', 'in-con', 'in-rec', 'end', 'label', 'tail', 'rope'].map(k => ['d' + k, V2 + k + '.webp'])] };
   const load = tall => { got[tall] = true; return Promise.all(SETS[tall].map(([n, u]) => img(u).then(i => G.upload(n, i, FLAT.includes(n), n === 'drope')))).catch(e => { got[tall] = false; throw e; }); };
   book = window.Book($('#book')); book.h0 = book.root.clientHeight; rw = innerWidth; words(); if (touch) doc.classList.add('touch'); if (G) doc.classList.toggle('tall', G.tall); if (G && G.tall) sizes();
   if (!G) { doc.classList.add('awake'); window.brushBoxes(main); go(true); return; }

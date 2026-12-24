@@ -79,7 +79,7 @@
       const pdf = root.querySelector('[data-pdf]');
       if (pdf && S.resumePages) pdf.addEventListener('click', e => {   // the page is laid out here, as a picture of the PDF
         e.preventDefault(); const box = pdf.closest('div'); if (box.querySelector('.cvpage')) return;
-        box.insertAdjacentHTML('beforeend', S.resumePages.map((u, i) => `<figure class="cvpage">${img(u, t(U.resume) + ' ' + (i + 1)).replace(' loading="lazy"', '')}</figure>`).join('')); box.querySelectorAll('img').forEach(i => i.addEventListener('load', route)); route();
+        box.insertAdjacentHTML('beforeend', '<div class="cvrow"><div>' + S.resumePages.map((u, i) => `<figure class="cvpage">${img(u, t(U.resume) + ' ' + (i + 1)).replace(' loading="lazy"', '')}</figure>`).join('') + '</div>' + (S.resumeFile ? `<div class="cvdl"><a data-dl href="${S.resumeFile}" download="${esc(S.resumeFileName)}"><i class="drop" aria-hidden="true"></i><span>${esc(t(U.downloadShort))}</span></a></div>` : '') + '</div>'); box.querySelectorAll('img').forEach(i => i.addEventListener('load', route)); route();
       });
       const c = root.querySelector('.cmp'); if (c) { const r = c.querySelector('input'); r.addEventListener('input', () => c.style.setProperty('--x', r.value + '%')); }
     },

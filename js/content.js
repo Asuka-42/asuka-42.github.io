@@ -9,13 +9,11 @@ window.SITE = {
   name: 'Tianyu Chen',
   domain: 'https://asuka-42.github.io/',
   email: '18179052468@163.com',
+  phone: '+86 181 7905 2468',
+  wechat: 'Asuka_42_LIT',
   resumePdf: 'assets/resume-page-1.webp?v=fd210955',
   resumeFile: 'assets/tianyu-chen-resume.pdf?v=f857e0a0', resumeFileName: '陈天雨 - 关卡策划 实习.pdf',   // the download button; this copy has no phone number
   resumePages: ['assets/resume-page-1.webp?v=fd210955'],   // shown in place where a browser frame blocks PDFs
-  links: [
-    { label: 'asuka-42.github.io', url: 'https://asuka-42.github.io/' },
-    { label: 'asukalib.framer.website', url: 'https://asukalib.framer.website/' }
-  ],
 
   // Silent until the record is clicked. Then it comes up slowly, over `fade` seconds, and stays quiet: `level` is the final volume, from 0 to 1.
   // To change the music, change the file, the title and, for a louder or softer recording, the level.
@@ -32,7 +30,7 @@ window.SITE = {
   look: { accent: null, title: '#D7D3C7' },
 
   ui: {
-    home: { en: 'Home', zh: '首页' }, toHome: { en: 'Back to the homepage', zh: '回到首页' }, work: { en: 'Work', zh: '作品' }, about: { en: 'About me', zh: '关于我' }, resume: { en: 'Résumé', zh: '简历' }, up: { en: 'Previous cover', zh: '上一张' }, down: { en: 'Next cover', zh: '下一张' }, contact: { en: 'Contact', zh: '联系' },
+    mail: { en: 'Email', zh: '邮箱' }, phone: { en: 'Phone', zh: '手机' }, wechat: { en: 'WeChat', zh: '微信' }, copy: { en: 'Copy', zh: '复制' }, copied: { en: 'Copied', zh: '已复制' }, home: { en: 'Home', zh: '首页' }, toHome: { en: 'Back to the homepage', zh: '回到首页' }, work: { en: 'Work', zh: '作品' }, about: { en: 'About me', zh: '关于我' }, resume: { en: 'Résumé', zh: '简历' }, up: { en: 'Previous cover', zh: '上一张' }, down: { en: 'Next cover', zh: '下一张' }, contact: { en: 'Contact', zh: '联系' },
     selected: { en: 'Selected work', zh: '精选作品' }, skip: { en: 'Skip intro', zh: '跳过开场' }, other: { en: '中文', zh: 'English' },
     pan: { en: 'Drag sideways to see the whole desk.', zh: '左右拖动，看完整张桌子。' },
     play: { en: 'Play music', zh: '播放音乐' }, stop: { en: 'Stop music', zh: '停止播放' }, mute: { en: 'Mute the music', zh: '静音' }, unmute: { en: 'Music on', zh: '打开音乐' }, projects: { en: 'Projects', zh: '游戏项目' }, playing: { en: 'Playing', zh: '正在播放' },
@@ -42,7 +40,7 @@ window.SITE = {
     prev: { en: 'Previous', zh: '上一页' }, next: { en: 'Next', zh: '下一页' }, open: { en: 'Open project', zh: '查看项目' },
     all: { en: 'All projects', zh: '全部作品' }, back: { en: 'Back to the desk', zh: '回到书桌' }, tba: { en: 'To be added', zh: '待补充' },
     drag: { en: 'Drag to compare', zh: '拖动对比' }, video: { en: 'Watch the gameplay video', zh: '观看演示视频' }, later: { en: 'Still to come', zh: '还会补充' }, beatKey: { en: ['Start', 'Combat', 'Puzzle', 'Exploration'], zh: ['起点', '战斗', '解谜', '探索'] }, playedT: { en: 'Games I’ve played', zh: '游戏经历' }, skillsT: { en: 'Tools & skills', zh: '工具与技能' }, nextProject: { en: 'Next project', zh: '下一个项目' },
-    emailTba: { en: 'Email to be added', zh: '邮箱待补充' }, pdfTba: { en: 'PDF to be added', zh: 'PDF 待补充' }, pdf: { en: 'Open the full page', zh: '展开整页简历' }, download: { en: 'Download résumé (PDF, in Chinese)', zh: '下载简历 PDF' },
+    emailTba: { en: 'Email to be added', zh: '邮箱待补充' }, pdfTba: { en: 'PDF to be added', zh: 'PDF 待补充' }, pdf: { en: 'Open the full page', zh: '展开整页简历' }, download: { en: 'Download résumé (PDF, in Chinese)', zh: '下载简历 PDF' }, downloadShort: { en: 'Download PDF', zh: '下载简历 PDF' },
     contactLine: { en: 'Looking for a level design internship, April to August 2027.', zh: '正在寻找 2027 年 4 月至 8 月的关卡策划实习。' }
   },
 
