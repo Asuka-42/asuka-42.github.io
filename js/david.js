@@ -17,11 +17,12 @@
 
     /* ---------- where everything stands on the screen ---------- */
     const room = (id, w) => w - 12 - (F.lab[id] || 84);      // from the left edge of the screen to the ring of a thing, with its name beside it
+    // The picture stands high, close under the menu, and leaves the lowest part of the screen to the line: the blood on the sword has to be where people look
     F.layout = () => {
-      const w = S.vw, h = S.vh, tw = Math.min(w * .92, w > 600 ? Math.max(552, h * .54) : h * .62), ty = clamp(h * .115, 68, 150); title = [(w - tw) / 2, ty, tw, tw * TITLE];
-      const top = ty + tw * TITLE + 6, low = LOW - TIP[1], kh = Math.min((h - top - 78) / (TIP[1] - TOP), (h - top - 56) / (LOW - TOP)), kw = Math.min(...ORDER.map(id => room(id, w) / (THING[id].edge + 30 - LEFT))); F.k = Math.max(.06, Math.min(kh, kw));
+      const w = S.vw, h = S.vh, wide = w > 600, tw = Math.min(w * .92, wide ? Math.max(540, h * .5) : h * .62), ty = wide ? clamp(h * .06, 64, 84) : clamp(h * .092, 66, 82), hh = wide ? h * .88 : h; title = [(w - tw) / 2, ty, tw, tw * TITLE];
+      const top = ty + tw * TITLE + 6, low = LOW - TIP[1], kh = Math.min((hh - top - 78) / (TIP[1] - TOP), (hh - top - 56) / (LOW - TOP)), kw = Math.min(...ORDER.map(id => room(id, w) / (THING[id].edge + 30 - LEFT))); F.k = Math.max(.06, Math.min(kh, kw));
       const least = Math.max(44, low * F.k + 22), extra = Math.max(0, h - top - 34 - least - (TIP[1] - TOP) * F.k); drop = least + Math.min(18, extra * .12);
-      F.y0 = top + Math.min(extra * .42, h * .09) - TOP * F.k; F.x0 = Math.max(...ORDER.map(id => THING[id].edge + 30 - room(id, w) / F.k), TIP[0] - w / 2 / F.k); F.T = h * 1.08;      // where there is room the line runs down the middle
+      F.y0 = top + (wide ? 0 : Math.min(extra * .18, h * .05)) - TOP * F.k; F.x0 = Math.max(...ORDER.map(id => THING[id].edge + 30 - room(id, w) / F.k), TIP[0] - w / 2 / F.k); F.T = h * 1.08;      // where there is room the line runs down the middle
     };
     const at = F.at = (x, y) => [(x - F.x0) * F.k, F.y0 + y * F.k - cam];
     F.uv = (X, Y) => { const b = L.base, x = X / F.k + F.x0, y = (Y + cam - F.y0) / F.k, f = L.face; return { pt: [(x - b[0]) / b[2], (y - b[1]) / b[3]], face: [(x - f[0]) / f[2], (y - f[1]) / f[3]] }; };

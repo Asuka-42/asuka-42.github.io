@@ -106,7 +106,7 @@
   const LINE_T = 3.3; if (!window.CALM) doc.classList.add('dripping');      // the button shows its name once the drop has landed
   const PLAY = { cart1: [.7, .95], cart2: [.92, 1.17], disc: [1.14, 1.39], robe: [.5, 1.75], face: [1.45, 1.85], quill: [1.65, 2.0], title: [1.85, 2.85] };
   let hung = false; const hang = () => { hung = true; if (!window.CALM && scrollY < 40) G.fig.wind(2.6); };      // the rope comes in wound up and turns back
-  function finishIntro() { if (introOver) return; introOver = true; introT = 99; for (const k in st.p) st.p[k] = 2; st.dawn = 1; if (G && G.tall && !hung) hang(); doc.classList.add('awake'); store.set('seen', '1'); dirty = 3; if (!window.CALM && scrollY < 40 && !(G && G.tall)) [['disc', 900], ['cart1', 1160], ['cart2', 1420], ['book', 1700]].forEach(([k, d]) => setTimeout(() => { if (tS < .1) { poke[k] = 1; if (k === 'book') flutter(2); dirty = 3; } }, 350 + d)); loadFrames(); }
+  function finishIntro() { if (introOver) return; introOver = true; introT = 99; for (const k in st.p) st.p[k] = 2; st.dawn = 1; if (G && G.tall && !hung) hang(); doc.classList.add('awake'); store.set('seen', '1'); dirty = 3; if (!window.CALM && scrollY < 40 && !(G && G.tall)) [['disc', 900], ['cart1', 1160], ['cart2', 1420], ['book', 1700]].forEach(([k, d]) => setTimeout(() => { if (tS < .1) { poke[k] = 1; if (k === 'book') flutter(2); dirty = 3; } }, 350 + d)); }
   $('#skipintro').addEventListener('click', finishIntro); ['wheel', 'touchmove', 'keydown'].forEach(n => addEventListener(n, () => { if (ready && introT > .15) finishIntro(); }, { passive: true }));
 
   /* ---------- plan -> blockout -> light, frame by frame ---------- */
@@ -138,7 +138,7 @@
   /* ---------- one frame ---------- */
   let last = 0, boilT = 0;
   function loop(n) {
-    requestAnimationFrame(loop); const dt = Math.min(.05, (n - last) / 1000 || .016); last = n; if (!ready || document.hidden || doc.classList.contains('inview')) return;
+    requestAnimationFrame(loop); const dt = clamp((n - last) / 1000, 0, .05); last = n; if (!ready || document.hidden || doc.classList.contains('inview')) return;
     const V = vh(), t = (scrollY - stage.offsetTop) / V; if (t > 7.4 && tS > 7) return; tS = window.CALM ? t : near(tS, t, 9, dt); st.time += dt; const sh = st.sheet; let live = Math.abs(t - tS) > .0006;
     // opening
     if (!introOver) { introT += dt; const q = introT; live = true; st.dawn = ss(0, 1.15, q); for (const k in PLAY) st.p[k] = q <= PLAY[k][0] ? 0 : (q - PLAY[k][0]) / (PLAY[k][1] - PLAY[k][0]) * 1.06; st.boil.title = 0; if (G.tall && !hung && q > PLAY.cart1[0]) hang(); if (q > 2.9) finishIntro(); }
@@ -159,8 +159,9 @@
     // under the pointer the book rises a little and turns a few leaves. Its page stays empty: the plan is drawn only after a click or a scroll
     poke.book = 0; bookHover = near(bookHover, over.book && act ? 1 : 0, 5, dt); if (bookHover > .004) live = true;
     // the pen draws the red line: first to the label, then, once the ride has begun, into the plan
-    // It is a liquid (see scene.js): blood from the sword on upright screens, ink from the pen on wide ones. It falls and becomes the ring of the button; a scroll hurries it
-    if ((introOver || introT > 2.1) && lineA < 1) { lineT = window.CALM ? 9 : lineT + dt * (tS > .02 ? 6 : 1); lineA = Math.min(1, lineT / LINE_T); if (lineT > (G.tall ? 2.3 : 2.45)) doc.classList.remove('dripping'); live = true; } st.line.t = lineT; const writing = lineT > 0 && lineT < .8 ? 1 - lineT / .8 : 0;
+    // It is a liquid (see scene.js): blood from the sword on upright screens, ink from the pen on wide ones. It falls and becomes the ring of the button; once somebody really leaves the picture it hurries; a touch that moves the page a little changes nothing
+    if ((introOver || introT > 2.1) && lineA < 1) { lineT = window.CALM ? 9 : lineT + dt * (1 + 5 * ss(.14, .5, tS)); lineA = Math.min(1, lineT / LINE_T); if (lineT > (G.tall ? 2.3 : 2.45)) doc.classList.remove('dripping'); live = true; } if (!loading && introOver && (lineA === 1 || tS > .04)) loadFrames();       // not while the drop falls: a tablet would stutter
+    st.line.t = lineT; const writing = lineT > 0 && lineT < .8 ? 1 - lineT / .8 : 0;
     // on wide screens a small drop runs down the line now and then, into the ring
     if (act && lineA === 1 && !G.tall && !window.CALM) { beadT += dt; if (beadT > 4.6) beadT = 0; st.line.bead = beadT < .8 ? beadT * beadT / .64 : 0; if (beadT < .95) live = true; const g = beadT > .72 && beadT < 1.2; if (g !== gulp) { gulp = g; $('#t-book').classList.toggle('gulp', g); } } else st.line.bead = 0; st.quill = (Math.sin(st.time * 11) * .014 + Math.sin(st.time * 6.1 + 1) * .012) * writing;
     // scroll stages
