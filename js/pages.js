@@ -74,7 +74,7 @@
     has: h => h === 'resume' || S.projects.some(p => 'work-' + p.id === h),
     show(h) {
       const p = S.projects.find(q => 'work-' + q.id === h), html = p ? project(p) : VIEWS[h]();
-      root.innerHTML = `<svg class="route" aria-hidden="true"></svg><div class="vw">${html}<p class="backp"><a href="#home">${esc(t(U.back))}</a></p></div>`; root.hidden = false; root.dataset.view = p ? 'project' : h;
+      root.innerHTML = `<svg class="route" aria-hidden="true"></svg><div class="vw">${html}<p class="backp"><a href="#home" data-top>${esc(t(U.back))}</a></p></div>`; root.hidden = false; root.dataset.view = p ? 'project' : h;
       window.brushBoxes(root, h !== this.last && false); this.last = h; route(); root.querySelectorAll('img').forEach(i => i.addEventListener('load', route)); if (document.fonts) document.fonts.ready.then(route);
       const pdf = root.querySelector('[data-pdf]');
       if (pdf && S.resumePages) pdf.addEventListener('click', e => {   // the page is laid out here, as a picture of the PDF

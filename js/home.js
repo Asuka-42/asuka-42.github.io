@@ -28,7 +28,7 @@
     const name = { disc: playing ? U.stop : U.play, face: U.face, book: U.book, cart1: U.projects, cart2: part('cart2').name };
     for (const k in wide) delete wide[k]; for (const k in name) { const b = $('#t-' + k); b.querySelector('span').textContent = T(name[k]); }
     if (G && G.tall) sizes(); $('#t-cart1').href = '#' + part('cart1').hash; $('#t-cart2').href = '#' + part('cart2').hash;
-    now.textContent = playing ? T(U.playing) + (S.music.title ? `: ${T(S.music.title)}` : '') : ''; doc.classList.toggle('singing', playing); if (playing) doc.classList.add('sung'); $('#mute').title = T(playing ? U.mute : U.unmute); $('#mute').setAttribute('aria-label', $('#mute').title);
+    now.textContent = playing ? T(U.playing) + (S.music.title ? `: ${T(S.music.title)}` : '') : ''; doc.classList.toggle('singing', playing); if (playing) doc.classList.add('sung'); $('.brand').title = T(U.toHome); $('.brand').setAttribute('aria-label', S.name + ', ' + T(U.home)); $('#mute').title = T(playing ? U.mute : U.unmute); $('#mute').setAttribute('aria-label', $('#mute').title);
     $('#links').innerHTML = `<li>${S.email ? `<a href="mailto:${S.email}">${S.email}</a>` : `<span class="tba">${T(U.emailTba)}</span>`}</li>` + S.links.map(l => `<li><a href="${l.url}">${l.label}</a></li>`).join('');
     ROWS.length = 0; const row = (id, k) => { const p = S.projects.find(q => q.id === id), i = ROWS.push(p) - 1; return `<li><a href="#work-${p.id}" data-i="${i}"><span class="n">${String(k + 1).padStart(2, '0')}</span><b>${window.esc(T(p.name))}</b><span class="k">${window.esc(T(p.kind))}</span><span class="w">${window.esc(T(p.when))}</span></a></li>`; };
     $('#rows').innerHTML = S.groups.map(g => `<li class="part" id="part-${g.id}"><h3>${window.esc(T(g.name))}</h3><ol>${g.items.map(row).join('')}</ol></li>`).join('');
@@ -214,18 +214,18 @@
   addEventListener('scroll', seePeek, { passive: true }); addEventListener('resize', seePeek); addEventListener('hashchange', letGo);
 
   /* ---------- pages ---------- */
-  let keep = 0;
+  let keep = 0, toTop = false;       // toTop: the logo and Home lead to the very top, not to the place where a project was opened
   function go(first) {
     auto++;                                 // opening a page ends the camera ride
     const h = decodeURIComponent(location.hash.slice(1)), inview = doc.classList.contains('inview');
     if (window.Pages.has(h)) { if (!inview) keep = scrollY; finishIntro(); doc.classList.add('inview'); window.Pages.show(h); scrollTo(0, 0); $('#view').setAttribute('tabindex', '-1'); $('#view').focus({ preventScroll: true }); mark(h); return; }
-    if (inview) { doc.classList.remove('inview'); window.Pages.hide(); relay(); if (!back()) scrollTo(0, keep); }
+    if (inview) { doc.classList.remove('inview'); window.Pages.hide(); relay(); if (toTop && (h === 'home' || !h)) { sized = size(); scrollTo(0, 0); tS = 0; doc.classList.remove('away'); } else if (!back()) scrollTo(0, keep); toTop = false; }
     const part = S.groups.find(g => g.hash === h); mark(h); if (h === 'work' || h === 'contact' || h === 'about' || part) { finishIntro(); jump(part ? $('#part-' + part.id) : h === 'work' ? $('#index') : h === 'about' ? $('#me') : $('#end'), part ? 90 : 0); window.Me.refresh(); } else if (h === 'home' && !inview && !first) { scrollTo(0, 0); tS = 0; }
     dirty = 3;
   }
   function jump(el, gap) { const y = el.getBoundingClientRect().top + scrollY - (gap || 0); scrollTo(0, y); tS = (scrollY - stage.offsetTop) / vh(); doc.classList.toggle('away', tS > .12); drawRoute(); }
   function mark(h) { document.querySelectorAll('.nav nav a').forEach(a => { const k = a.getAttribute('href').slice(1); a.toggleAttribute('aria-current', k === h || (k === 'work' && (h.startsWith('work-') || S.groups.some(g => g.hash === h)))); }); }
-  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); go(); } });
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); toTop = !!a && a.hasAttribute('data-top'); if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); go(); } });
   addEventListener('hashchange', () => go());
   document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; store.set('lang', lang); words(); if (doc.classList.contains('inview')) window.Pages.show(decodeURIComponent(location.hash.slice(1))); else layRoute(); }));
   addEventListener('keydown', e => { if (doc.classList.contains('inview')) { if (e.key === 'Escape') location.hash = 'home'; return; } if (tS > 5 && tS < 6.6 && !e.target.closest('input')) { if (e.key === 'ArrowRight') book.go(1); if (e.key === 'ArrowLeft') book.go(-1); } });
