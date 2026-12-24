@@ -9,9 +9,9 @@ window.SITE = {
   name: 'Tianyu Chen',
   domain: 'https://asuka-42.github.io/',
   email: '18179052468@163.com',
-  resumePdf: 'assets/resume-page-1.webp',
-  resumeFile: 'assets/tianyu-chen-resume.pdf', resumeFileName: '陈天雨 - 关卡策划 实习.pdf',   // the download button; this copy has no phone number
-  resumePages: ['assets/resume-page-1.webp'],   // shown in place where a browser frame blocks PDFs
+  resumePdf: 'assets/resume-page-1.webp?v=fd210955',
+  resumeFile: 'assets/tianyu-chen-resume.pdf?v=f857e0a0', resumeFileName: '陈天雨 - 关卡策划 实习.pdf',   // the download button; this copy has no phone number
+  resumePages: ['assets/resume-page-1.webp?v=fd210955'],   // shown in place where a browser frame blocks PDFs
   links: [
     { label: 'asuka-42.github.io', url: 'https://asuka-42.github.io/' },
     { label: 'asukalib.framer.website', url: 'https://asukalib.framer.website/' }
@@ -41,7 +41,7 @@ window.SITE = {
     lightNote: { en: 'Real whitebox, lit in Unreal Engine 5', zh: '真实白盒，UE5 实机灯光' },
     prev: { en: 'Previous', zh: '上一页' }, next: { en: 'Next', zh: '下一页' }, open: { en: 'Open project', zh: '查看项目' },
     all: { en: 'All projects', zh: '全部作品' }, back: { en: 'Back to the desk', zh: '回到书桌' }, tba: { en: 'To be added', zh: '待补充' },
-    drag: { en: 'Drag to compare', zh: '拖动对比' }, video: { en: 'Watch the gameplay video', zh: '观看演示视频' }, later: { en: 'Still to come', zh: '还会补充' }, beatKey: { en: ['Start', 'Combat', 'Puzzle', 'Exploration'], zh: ['起点', '战斗', '解密', '探索'] }, playedT: { en: 'Games I’ve played', zh: '游戏经历' }, skillsT: { en: 'Tools & skills', zh: '工具与技能' }, nextProject: { en: 'Next project', zh: '下一个项目' },
+    drag: { en: 'Drag to compare', zh: '拖动对比' }, video: { en: 'Watch the gameplay video', zh: '观看演示视频' }, later: { en: 'Still to come', zh: '还会补充' }, beatKey: { en: ['Start', 'Combat', 'Puzzle', 'Exploration'], zh: ['起点', '战斗', '解谜', '探索'] }, playedT: { en: 'Games I’ve played', zh: '游戏经历' }, skillsT: { en: 'Tools & skills', zh: '工具与技能' }, nextProject: { en: 'Next project', zh: '下一个项目' },
     emailTba: { en: 'Email to be added', zh: '邮箱待补充' }, pdfTba: { en: 'PDF to be added', zh: 'PDF 待补充' }, pdf: { en: 'Open the full page', zh: '展开整页简历' }, download: { en: 'Download résumé (PDF, in Chinese)', zh: '下载简历 PDF' },
     contactLine: { en: 'Looking for a level design internship, April to August 2027.', zh: '正在寻找 2027 年 4 月至 8 月的关卡策划实习。' }
   },
@@ -113,7 +113,7 @@ window.SITE = {
     {
       id: 'museum', title: 'THE MUSEUM', name: { en: 'The Museum', zh: '博物馆' }, tag: { en: 'Museum', zh: '博物馆' },
       kind: { en: 'Solo hub-based level whitebox', zh: '个人线性箱庭关卡白盒' }, tools: 'Unreal Engine 5 · Blueprints · Blockout Tools', when: '2026.02',
-      line: { en: "A linear hub-based level of combat, puzzles and exploration, built around the player growing and shrinking. The player has to find the painting Saint Jerome in the museum and carry it out.", zh: "以玩家“放大”与“缩小”为核心机制设计的线性战斗解密探索箱庭关卡，玩家需要在博物馆中找到画作《圣杰罗姆》并将其带出博物馆。" },
+      line: { en: "A linear hub-based level of combat, puzzles and exploration, built around the player growing and shrinking. The player has to find the painting Saint Jerome in the museum and carry it out.", zh: "以玩家“放大”与“缩小”为核心机制设计的线性战斗解谜探索箱庭关卡，玩家需要在博物馆中找到画作《圣杰罗姆》并将其带出博物馆。" },
       image: 'assets/museum-courtyard.webp', cover: 'assets/museum-courtyard.webp', caption: { en: 'Whitebox, the courtyard', zh: '白盒，天井区' },
       video: { url: 'https://www.bilibili.com/video/BV1RnP7ziEsJ/', where: 'bilibili', length: '12:36', poster: 'assets/museum-wall.webp' },
       sections: {
@@ -122,13 +122,13 @@ window.SITE = {
         tools: { en: 'Unreal Engine 5 with Blueprints, the built-in third-person template and the Blockout Tools plugin.', zh: 'UE5 蓝图、自带 3C、关卡白盒插件 Blockout Tools。' },
         time: '2026.02',
         goals: { list: [
-          { en: 'Size is the key. Combat, puzzles, exploration and every lock grow out of shrinking to half size or growing to double.', zh: '尺寸就是钥匙：战斗、解密、探索和锁钥结构都围绕“放大”与“缩小”展开。' },
+          { en: 'Size is the key. Combat, puzzles, exploration and every lock grow out of shrinking to half size or growing to double.', zh: '尺寸就是钥匙：战斗、解谜、探索和锁钥结构都围绕“放大”与“缩小”展开。' },
           { en: 'The route keeps returning to the main hall, so players feel the space connect and build a mental map.', zh: '流程反复回到中心枢纽，让玩家产生连通的感受，构建起心智地图。' },
           { en: 'No dead space. Every room holds supplies to find or enemies to face.', zh: '不存在无用空间，每个空间都有可搜索的物资或小怪。' }
         ] },
         layout: { text: { en: 'The main hall is the hub. The old city wall, the courtyard and the back of house radiate from it across three floors. The numbers are the order of play.', zh: '博物馆大厅是枢纽，古城墙区、天井区、后勤区从这里向外辐射，共三层。编号就是流程顺序。' },
           images: [{ src: 'assets/museum-f1.webp', cap: { en: 'First floor', zh: '一层' } }, { src: 'assets/museum-f2.webp', cap: { en: 'Second floor', zh: '二层' } }, { src: 'assets/museum-f3.webp', cap: { en: 'Third floor', zh: '三层' }, wide: true }],
-          note: { en: 'Arrows: black is the start, red is combat, blue is a puzzle, green is exploration.', zh: '箭头：黑色是起点，红色是战斗，蓝色是解密，绿色是探索。' },
+          note: { en: 'Arrows: black is the start, red is combat, blue is a puzzle, green is exploration.', zh: '箭头：黑色是起点，红色是战斗，蓝色是解谜，绿色是探索。' },
           link: { url: 'https://docs.qq.com/doc/DZkZRenBSTXNhaW5X', label: { en: 'Read the level design document (Chinese)', zh: '阅读关卡设计文档' } } },
         flow: { text: { en: 'One big goal is split into small ones, so there is always a reason to move on.', zh: '把一个大目标拆成小目标，让玩家一直处在较强的动力之中。' }, steps: [
           { en: 'Find the access card to the courtyard', zh: '获得天井区的门禁卡' }, { en: 'Take the painting', zh: '获得画作《圣杰罗姆》' }, { en: 'Reach the broadcast room', zh: '进入广播室激活系统' }, { en: 'Restore its power', zh: '激活广播室的电力系统' }, { en: 'Find the cassette', zh: '寻找广播室的磁带' }, { en: 'Clear the Listeners at the door while the music plays', zh: '消灭堵在大厅门口的寻声者' }, { en: 'Carry the painting out', zh: '带出画作《圣杰罗姆》' } ] },
@@ -180,7 +180,7 @@ window.SITE = {
           [{ en: "The six phases of the double boss fight", zh: "双 BOSS 战的六个阶段" }, { en: "Medium → easy → hard → easy → hell → easy", zh: "中等 → 简单 → 困难 → 简单 → 地狱 → 简单" }] ] },
         layout: { list: [
           { en: "Fights create the high points of the emotional curve; story and exploration, placed between two fights, control the pace and create the lows. Together they give a curve that rises in waves.", zh: "通过战斗创造情感曲线的高点，再将叙事和探索安排在两场战斗之间，控制游戏节奏，制造情感低谷。三者结合，便创造出了振荡向上的情感曲线。" },
-          { en: "Fights and puzzles both follow the same logic: learn, practise, challenge, surprise.", zh: "战斗和探索中的解密元素均遵循了学习、练习、挑战、惊喜的设计逻辑，使游玩过程层层递进。" },
+          { en: "Fights and puzzles both follow the same logic: learn, practise, challenge, surprise.", zh: "战斗和探索中的解谜元素均遵循了学习、练习、挑战、惊喜的设计逻辑，使游玩过程层层递进。" },
           { en: "The developers keep strictly to their design metrics, which makes the whole level believable and consistent.", zh: "开发者严格遵守了设计 metrics，这让整个关卡变得更加真实可信且自洽。" },
           { en: "Composition separates the critical path from the optional ones, so players can explore as they like and rarely take a side path by mistake.", zh: "擅于利用构图让玩家分辨出关键道路和非关键道路，可以根据自己的意愿进行探索，减少了想走主线却进入支线的概率。" },
           { en: "The story does not rely on text. Words draw a circle with a gap in it, and environmental storytelling lets players fill the gap.", zh: "不依赖文字来叙事，而是通过文字描绘出一个空缺的圆环，再通过环境叙事来填补空缺。" },
@@ -189,7 +189,7 @@ window.SITE = {
         flow: { list: [
           { en: "Few kinds of enemies. The werewolf is new; those that come later are reskins of earlier ones. New move sets would help without designing new enemies.", zh: "怪物种类较少，虽然引入了新怪物狼人，但随后出现的怪物都是原先怪物的换皮。可以为其增加新的动作模组，这样不用设计新的怪物，工作量相对较小。" },
           { en: "The scenes all share one style, inside and outside. A place that survived the giant’s death, full of green, would refresh the eye.", zh: "整个关卡场景较为单一，室内室外都是一个风格。可以搭建一个在巨人死后幸免于难的场景，里面生机盎然，布满绿色植被，给玩家以视觉上的调剂。" },
-          { en: "Almost no side paths. One could start at the puzzle chest in the second area, which comes early and already has a door that opens with a puzzle.", zh: "几乎不存在支线路径。可以在第二个区域的解密宝箱处增加一条路径，因为这里原本就设计了一个通过解密才能开启的门，并且位于游戏的前中期。" } ] },
+          { en: "Almost no side paths. One could start at the puzzle chest in the second area, which comes early and already has a door that opens with a puzzle.", zh: "几乎不存在支线路径。可以在第二个区域的解谜宝箱处增加一条路径，因为这里原本就设计了一个通过解谜才能开启的门，并且位于游戏的前中期。" } ] },
         final: { text: { en: "The full article is in Chinese.", zh: "文章发表在机核。" }, link: { url: 'https://www.gcores.com/articles/198310', label: { en: "Read the article on GCORES", zh: "阅读全文" } } }
       }
     },

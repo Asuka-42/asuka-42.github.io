@@ -181,7 +181,7 @@
   function layRoute() {
     if (!book || doc.classList.contains('inview')) return; const M = main.getBoundingClientRect(), W = M.width, P = pin.clientHeight, e = book.exitPoint(), narrow = W < 820, x0 = Math.min(W - 14, e[0] + (narrow ? 12 : 34));
     const ex = $('#exit'); ex.setAttribute('viewBox', `0 0 ${W} ${P}`); const ep = ex.firstElementChild; ep.setAttribute('d', window.routePath([[e[0] - 2, e[1]], [x0, e[1]], [x0, P + 2]], 20)); LR = { el: ep.getTotalLength(), k: -1 };
-    const y = el => el.getBoundingClientRect().top - M.top, top = stage.offsetTop + stage.offsetHeight, H = main.scrollHeight, stops = [...document.querySelectorAll('#rows h3, #rows a')], ix = $('#index'), foot = $('#end'), rx = $('#rows').getBoundingClientRect().left - M.left + (narrow ? 8 : 12);
+    const y = el => el.getBoundingClientRect().top - M.top, top = stage.offsetTop + stage.offsetHeight, H = main.offsetHeight, stops = [...document.querySelectorAll('#rows h3, #rows a')], ix = $('#index'), foot = $('#end'), rx = $('#rows').getBoundingClientRect().left - M.left + (narrow ? 8 : 12);
     const yi = y(ix) + (narrow ? 44 : 70), yl = y($('#rows')) + $('#rows').offsetHeight, fy = y(foot), fh = foot.offsetHeight, bg = Math.max(W, fh * 1760 / 1167), hemX = bg * .066, hemY = fy + bg * 1167 / 1760 * .231;
     const pts = [[x0, top - 2], [x0, yi], [rx, yi], [rx, yl + 46], [hemX, yl + 46], [hemX, hemY]]; if (Math.abs(rx - hemX) < 24) pts.splice(3, 3, [rx, hemY]);
     route.setAttribute('viewBox', `0 0 ${W} ${H}`); route.style.height = H + 'px'; const rp = route.querySelector('.r'); rp.setAttribute('d', window.routePath(pts, 24)); LR.L = rp.getTotalLength(); LR.top = top; LR.bottom = hemY; rp.style.strokeDasharray = LR.L; route.querySelectorAll('circle, .spur').forEach(c => c.remove());
@@ -219,7 +219,7 @@
     auto++;                                 // opening a page ends the camera ride
     const h = decodeURIComponent(location.hash.slice(1)), inview = doc.classList.contains('inview');
     if (window.Pages.has(h)) { if (!inview) keep = scrollY; finishIntro(); doc.classList.add('inview'); window.Pages.show(h); scrollTo(0, 0); $('#view').setAttribute('tabindex', '-1'); $('#view').focus({ preventScroll: true }); mark(h); return; }
-    if (inview) { doc.classList.remove('inview'); window.Pages.hide(); relay(); scrollTo(0, h === 'home' || !h ? (keep < stage.offsetHeight ? keep : keep) : keep); }
+    if (inview) { doc.classList.remove('inview'); window.Pages.hide(); relay(); if (!back()) scrollTo(0, keep); }
     const part = S.groups.find(g => g.hash === h); mark(h); if (h === 'work' || h === 'contact' || h === 'about' || part) { finishIntro(); jump(part ? $('#part-' + part.id) : h === 'work' ? $('#index') : h === 'about' ? $('#me') : $('#end'), part ? 90 : 0); window.Me.refresh(); } else if (h === 'home' && !inview && !first) { scrollTo(0, 0); tS = 0; }
     dirty = 3;
   }
@@ -235,7 +235,12 @@
 
   /* ---------- start ---------- */
   let rw = 0; function relay() { if (!G) return; G.resize(); const w = innerWidth; if (w !== rw || Math.abs(book.root.clientHeight - book.h0) > 90) { rw = w; book.h0 = book.root.clientHeight; book.size(); document.querySelectorAll('#main .brushbox').length && window.brushBoxes(main, scrollY > stage.offsetHeight); } layRoute(); doc.classList.toggle('tall', G.tall); if (G.tall) sizes(); if (!got[G.tall]) load(G.tall).then(() => { dirty = 3; }); if (!G.tall) things.querySelectorAll('.thing').forEach(e => { e.style.transform = ''; }); dirty = 3; }
-  let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (doc.classList.contains('inview')) window.Pages.route(); else relay(); }, 120); });
+  // After the window has changed its size, or a tablet has been turned, the visitor stays at the place he was looking at.
+  const PARTS = [stage, $('#index'), $('#end'), $('#me'), $('#mods')], size = () => innerWidth + ' ' + pin.clientHeight; let seat = null, sized = size(), frozen = false;
+  function note() { if (frozen || doc.classList.contains('inview')) return; for (const e of PARTS) { const r = e.getBoundingClientRect(); if (r.top <= 2) seat = [e, Math.max(0, -r.top) / r.height]; } }
+  function back() { if (size() === sized) return false; sized = size(); if (!seat) return false; const r = seat[0].getBoundingClientRect(); scrollTo(0, r.top + scrollY + seat[1] * r.height); tS = (scrollY - stage.offsetTop) / vh(); drawRoute(); return true; }
+  addEventListener('scroll', note, { passive: true });
+  let rt = 0; addEventListener('resize', () => { frozen = true; clearTimeout(rt); rt = setTimeout(() => { if (doc.classList.contains('inview')) window.Pages.route(); else { relay(); back(); } frozen = false; }, 120); });
   const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   // two pictures: Saint Jerome's desk for screens that lie, David for screens that stand. Only the one in use is loaded; the other follows when a tablet is turned
   const A = 'assets/', V2 = A + 'dav/', FLAT = ['ink', 'route', 'paper', 'disc', 'cart1', 'cart2', 'label', 'dbox', 'dcon', 'drec', 'din-box', 'din-con', 'din-rec', 'dend', 'dtail', 'dhand', 'dlabel', 'drope'], got = {};
