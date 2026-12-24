@@ -9,7 +9,8 @@ window.SITE = {
   name: 'Tianyu Chen',
   domain: 'https://asuka-42.github.io/',
   email: '18179052468@163.com',
-  resumePdf: 'assets/resume-page-1.webp',   // opened directly on the live site
+  resumePdf: 'assets/resume-page-1.webp',
+  resumeFile: 'assets/tianyu-chen-resume.pdf', resumeFileName: '陈天雨 - 关卡策划 实习.pdf',   // the download button; this copy has no phone number
   resumePages: ['assets/resume-page-1.webp'],   // shown in place where a browser frame blocks PDFs
   links: [
     { label: 'asuka-42.github.io', url: 'https://asuka-42.github.io/' },
@@ -41,7 +42,7 @@ window.SITE = {
     prev: { en: 'Previous', zh: '上一页' }, next: { en: 'Next', zh: '下一页' }, open: { en: 'Open project', zh: '查看项目' },
     all: { en: 'All projects', zh: '全部作品' }, back: { en: 'Back to the desk', zh: '回到书桌' }, tba: { en: 'To be added', zh: '待补充' },
     drag: { en: 'Drag to compare', zh: '拖动对比' }, video: { en: 'Watch the gameplay video', zh: '观看演示视频' }, later: { en: 'Still to come', zh: '还会补充' }, beatKey: { en: ['Start', 'Combat', 'Puzzle', 'Exploration'], zh: ['起点', '战斗', '解密', '探索'] }, playedT: { en: 'Games I’ve played', zh: '游戏经历' }, skillsT: { en: 'Tools & skills', zh: '工具与技能' }, nextProject: { en: 'Next project', zh: '下一个项目' },
-    emailTba: { en: 'Email to be added', zh: '邮箱待补充' }, pdfTba: { en: 'PDF to be added', zh: 'PDF 待补充' }, pdf: { en: 'Open the full page', zh: '展开整页简历' },
+    emailTba: { en: 'Email to be added', zh: '邮箱待补充' }, pdfTba: { en: 'PDF to be added', zh: 'PDF 待补充' }, pdf: { en: 'Open the full page', zh: '展开整页简历' }, download: { en: 'Download résumé (PDF, in Chinese)', zh: '下载简历 PDF' },
     contactLine: { en: 'Looking for a level design internship, April to August 2027.', zh: '正在寻找 2027 年 4 月至 8 月的关卡策划实习。' }
   },
 
@@ -153,11 +154,11 @@ window.SITE = {
       id: 'tiny-escape', title: 'TINY ESCAPE', name: { en: 'Tiny Escape', zh: 'Tiny Escape' },
       kind: { en: '3D horror level, Global Game Jam', zh: '3D 恐怖关卡 · Global Game Jam' }, tools: 'Unreal Engine', when: null,
       line: { en: "A 3D horror level designed at the Global Game Jam, in three parts: a forest path, a cabin in the woods and a maze. The space tightens step by step, from open to closed, and the fear builds layer by layer.", zh: "在 Global Game Jam 中设计的 3D 恐怖关卡，分为林间小路、林中木屋、迷宫三段，空间从开阔到封闭逐步收紧，让恐怖感一层层加压。" },
-      image: 'assets/sketch-escape.webp', caption: { en: 'Placeholder sketch', zh: '占位草图' }, placeholder: true,
+      image: 'assets/tiny-escape.webp', focus: '0% 50%', ratio: 1.61, caption: { en: 'Title screen', zh: '标题画面' },
       video: { url: 'https://www.youtube.com/watch?v=bOls1XBLLjY', where: 'YouTube' },
       sections: {
         overview: { en: 'Made within the time limit of the Global Game Jam.', zh: '在 Global Game Jam 的限时内完成。' }, role: { en: 'Level design.', zh: '关卡设计。' }, tools: 'Unreal Engine',
-        flow: { text: { en: 'Forest path, cabin in the woods, then the maze.', zh: '林间小路，林中木屋，然后是迷宫。' }, image: 'assets/sketch-escape.webp' }
+        flow: { text: { en: 'Forest path, cabin in the woods, then the maze.', zh: '林间小路，林中木屋，然后是迷宫。' } }
       }
     },
     {

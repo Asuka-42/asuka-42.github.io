@@ -198,7 +198,7 @@
 
   /* ---------- project list: the preview is brushed in ---------- */
   const peek = $('#peek'); let peekI = -1;
-  function showPeek(i) { if (i === peekI) return; peekI = i; route.querySelectorAll('circle').forEach(c => c.classList.toggle('hot', +c.dataset.i === i)); if (i < 0) return; const d = document.createElement('div'); d.className = 'pk'; d.innerHTML = `<img src="${ROWS[i].image}" alt=""${ROWS[i].focus ? ` style="object-position:${ROWS[i].focus}"` : ''}>`; peek.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('in'))); while (peek.children.length > 3) peek.firstChild.remove(); setTimeout(() => { while (d.previousSibling) d.previousSibling.remove(); }, 900); }
+  function showPeek(i) { if (i === peekI) return; peekI = i; route.querySelectorAll('circle').forEach(c => c.classList.toggle('hot', +c.dataset.i === i)); if (i < 0) return; const d = document.createElement('div'); d.className = 'pk'; if (ROWS[i].ratio > 4 / 3) d.style.inset = `${50 - 200 / 3 / ROWS[i].ratio}% 0`; d.innerHTML = `<img src="${ROWS[i].image}" alt=""${ROWS[i].focus ? ` style="object-position:${ROWS[i].focus}"` : ''}>`; peek.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('in'))); while (peek.children.length > 3) peek.firstChild.remove(); setTimeout(() => { while (d.previousSibling) d.previousSibling.remove(); }, 900); }
   // It always hangs in the middle of the screen: while the list is there, and whenever the mouse touches a line that can be seen.
   // Tablets do not report when a finger has left, so nothing here waits for that: with a finger, the line in the middle of the screen picks the picture.
   let held = null, finger = touch;

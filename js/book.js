@@ -34,11 +34,11 @@
       if (single) { B.pw = Math.min(vw - 32, 560); B.ph = Math.min(vh - (vh < 720 ? 176 : 206), B.pw * 1.84); } else { const w = Math.min(vw * .86, (vh - 164) * 1.70, 1480); B.pw = Math.round(w / 2); B.ph = Math.round(w / 1.70); }
       B.short = single && B.ph < 600 && B.ph < B.pw * 1.62; B.tiny = B.short && B.ph < 440; root.classList.toggle('short', B.short); root.classList.toggle('tiny', B.tiny); leafs.style.width = (single ? B.pw : B.pw * 2) + 'px'; leafs.style.height = B.ph + 'px'; const room = (vw - B.pw * 2) / 2 - 7; root.classList.toggle('slim', !single && room < 128); root.style.setProperty('--room', Math.round(room) + 'px'); root.style.setProperty('--ph', B.ph + 'px'); for (const k in titles) delete titles[k]; B.fill();
     };
-    const y1 = () => Math.round(B.ph * (B.short ? .425 : B.single ? .465 : .865)), plateW = () => Math.round(B.pw * (B.single ? .86 : .84)), plateH = () => Math.round(B.short ? Math.min(plateW() * .60, B.ph * .31) : plateW() * (B.single ? .60 : .82)), plateX = () => Math.round(B.pw * (B.single ? .07 : .08)), plateY = () => Math.round(B.ph * (B.short ? .042 : B.single ? .06 : .085));
+    const y1 = () => Math.round(B.ph * (B.short ? .425 : B.single ? .465 : .865)), plateW = () => Math.round(B.pw * (B.single ? .86 : .84)), plateH = () => Math.round(B.short ? Math.min(plateW() * .60, B.ph * .31) : plateW() * (B.single ? .60 : .82)), plateX = () => Math.round(B.pw * (B.single ? .07 : .08)), plateY = () => Math.round(B.ph * (B.short ? .042 : B.single ? .06 : .085)), own = p => p.ratio ? Math.min(plateH(), Math.round(plateW() / p.ratio)) : plateH(), lower = p => plateY() + Math.round((plateH() - own(p)) * .5);
     function svg(P, ring, tri) { return `<svg class="pr" viewBox="0 0 ${B.pw} ${B.ph}" aria-hidden="true"><path d="${window.routePath(P, 20)}"/>${ring ? `<circle cx="${ring[0]}" cy="${ring[1]}" r="8.5"/>` : ''}${tri ? `<path class="tri" d="M${tri[0] - 8} ${tri[1] - 9}l16 9l-16 9z"/>` : ''}</svg>`; }
-    function plate(p) { return `<figure class="plate${p.image.includes('sketch-') ? ' sk' : ''}" style="left:${plateX()}px;top:${plateY()}px;width:${plateW()}px;height:${plateH()}px"><img src="${p.image}" alt="${esc(t(p.name))}" draggable="false"${p.compare || p.focus ? ` style="object-position:${p.focus || '30% 100%'}"` : ''}></figure>`; }
+    function plate(p) { return `<figure class="plate${p.image.includes('sketch-') ? ' sk' : ''}" style="left:${plateX()}px;top:${lower(p)}px;width:${plateW()}px;height:${own(p)}px"><img src="${p.image}" alt="${esc(t(p.name))}" draggable="false"${p.compare || p.focus ? ` style="object-position:${p.focus || '30% 100%'}"` : ''}></figure>`; }
     function left(i) {
-      if (i < 0 || i >= N) return ''; const p = LIST[i], x = plateX() + plateW() * EXIT, y = y1(), b = plateY() + plateH();
+      if (i < 0 || i >= N) return ''; const p = LIST[i], x = plateX() + plateW() * EXIT, y = y1(), b = lower(p) + own(p);
       return plate(p) + `<p class="cap" style="left:${plateX() + (i ? 0 : plateW() * EXIT + 18)}px;top:${b + 9}px">${esc(t(p.caption))}</p>` + svg(i ? [[-2, y], [B.pw + 2, y]] : [[x, b - 1], [x, y], [B.pw + 2, y]]) + `<p class="no">${String(i + 1).padStart(2, '0')}</p>`;
     }
     function text(p, i) {
@@ -50,7 +50,7 @@
       return svg([[-2, y], [m, y], [m, ty], [r, ty], [r, y], [B.pw + 2, y]], [m, Math.round(B.ph * .22)], null) + text(p, i);
     }
     function whole(i) {
-      if (i < 0 || i >= N) return ''; const p = LIST[i], y = y1(), x = plateX() + plateW() * EXIT, b = plateY() + plateH();
+      if (i < 0 || i >= N) return ''; const p = LIST[i], y = y1(), x = plateX() + plateW() * EXIT, b = lower(p) + own(p);
       return plate(p) + `<p class="cap" style="left:${plateX() + (i ? 0 : plateW() * EXIT + 14)}px;top:${b + 6}px">${esc(t(p.caption))}</p>` + svg(i ? [[-2, y], [B.pw + 2, y]] : [[x, b - 1], [x, y], [B.pw + 2, y]]) + text(p, i);
     }
     function paintTitles(pg) {      // brush lettering is drawn once per size, then reused

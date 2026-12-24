@@ -74,15 +74,14 @@
     }
     function tick(now) { raf = 0; const dt = Math.min(.05, Math.max(0, now - before) / 1000 || .016), g = goal(), was = pos; before = now; pos = window.CALM ? g : mix(pos, g, 1 - Math.exp(-dt * (pull ? 14 : 5.2))); if (Math.abs(pos - g) < .0015) pos = g; if (film) film.wind(pos - was); place(); if (pos !== g) raf = requestAnimationFrame(tick); }
     const wake = () => { if (!raf) { before = performance.now(); raf = requestAnimationFrame(tick); } };
-    // The wheel has no end: after the last cover comes the first. The scroll area holds six rounds; once it rests, whole rounds are taken out again, unseen.
-    // Only the very first cover keeps an edge on top, so that scrolling up there still leads back to the page.
+    // The wheel has no end, in both directions: after the last cover comes the first, before the first one the last. The scroll area holds six rounds; once it rests, whole rounds are taken out again, unseen.
+    // The way back up the page is everywhere beside the covers: the names on the right, the row with the red box, the menu.
     function rewind(keep) { const k = Math.floor(scr.scrollTop / STEP / N + .001) - keep; if (round && k > 0) { turns += k; scr.scrollTop -= k * N * STEP; } }
     const settle = () => { clearTimeout(rest); rest = setTimeout(() => { if (held) settle(); else if (scr.scrollTop / STEP >= 3 * N) rewind(1); }, 160); };
     function to(i) { if (!round) i = clamp(i, 0, N - 1); else if (i < 0) { const k = Math.ceil(-i / N); turns -= k; i += k * N; } else if (i >= N * LAPS) { turns += LAPS - 2; i -= (LAPS - 2) * N; } scr.scrollTop = i * STEP; wake(); }
-    const now = () => Math.round(scr.scrollTop / STEP), edge = s => (s < 0 && scr.scrollTop < 1) || (!round && s > 0 && now() >= N - 1), turn = n => { if (n) to(round ? Math.max(0, now() + n) : now() + n); };
+    const now = () => Math.round(scr.scrollTop / STEP), edge = s => !round && (s < 0 ? scr.scrollTop < 1 : now() >= N - 1), turn = n => { if (n) to(now() + n); };
     scr.addEventListener('scroll', () => { wake(); settle(); }, { passive: true }); up.addEventListener('click', () => to(now() - 1)); down.addEventListener('click', () => to(now() + 1));
     // One movement turns one cover, however hard it was: what rolls on afterwards does not count. Only a long, steady push turns more.
-    // At the first cover a new movement upwards is left to the page, which is the way back to the text above.
     let dir = 0, when = 0, mouse = false, load = 0, done = 0, mean = 0, peak = 0, low = 0, coast = false, stale = false, last = 0;
     const begin = a => { load = done = 0; mean = peak = a; coast = stale = false; };
     scr.addEventListener('wheel', e => {
@@ -104,7 +103,7 @@
     scr.addEventListener('touchstart', e => { t0 = live() && e.touches.length === 1 ? { y: e.touches[0].clientY, x: e.touches[0].clientX, on: false, v: 0, py: e.touches[0].clientY, pt: e.timeStamp } : null; }, { passive: true });
     scr.addEventListener('touchmove', e => {
       if (!t0) return; const y = e.touches[0].clientY, d = t0.y - y; if (!t0.on) { if (Math.abs(d) < 3 && Math.abs(e.touches[0].clientX - t0.x) < 3) { if (e.cancelable && !edge(Math.sign(d) || 1)) e.preventDefault(); return; } if (Math.abs(e.touches[0].clientX - t0.x) > Math.abs(d) || edge(Math.sign(d)) || !e.cancelable) { t0 = null; return; } t0.on = held = true; }
-      e.preventDefault(); const dt = Math.max(1, e.timeStamp - t0.pt); t0.v = t0.v * .5 + (t0.py - y) / dt * .5; t0.py = y; t0.pt = e.timeStamp; const q = d / (100 * DAMP); pull = round && scr.scrollTop / STEP + q < 0 ? Math.max(q, -scr.scrollTop / STEP) : round ? q : clamp(q, -now() - .15, N - 1 - now() + .15); wake();
+      e.preventDefault(); const dt = Math.max(1, e.timeStamp - t0.pt); t0.v = t0.v * .5 + (t0.py - y) / dt * .5; t0.py = y; t0.pt = e.timeStamp; const q = d / (100 * DAMP); pull = round ? q : clamp(q, -now() - .15, N - 1 - now() + .15); wake();
     }, { passive: false });
     const lift = e => { if (!t0) return; const o = t0; t0 = null; if (!o.on) return; held = false; const q = pull, d = q * 100 * DAMP; pull = 0; const quick = e.type === 'touchend' && e.timeStamp - o.pt < 80 && Math.abs(o.v) > .25 && Math.sign(o.v) === Math.sign(d); turn(Math.sign(d) * (Math.abs(d) > 34 || (quick && Math.abs(d) > 10) ? Math.max(1, Math.round(Math.abs(q))) : 0)); wake(); settle(); };
     scr.addEventListener('touchend', lift); scr.addEventListener('touchcancel', lift);

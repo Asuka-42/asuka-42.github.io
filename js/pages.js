@@ -47,7 +47,7 @@
   }
   const heads = (title, line) => `<div class="hd"><h1 class="vh">${esc(title)}</h1><div class="brushbox" data-brush="${esc(title)}" data-size="150"></div>${line ? `<p class="lead">${esc(t(line))}</p>` : ''}</div>`;
   const VIEWS = {
-    resume: () => heads(S.resume.title) + `<div class="secs">${S.resume.rows.map(r => `<section class="sec"><h3>${esc(t(r[0]))}</h3><div><p class="org">${esc(t(r[1]))}</p>${para(r[2])}</div></section>`).join('')}<section class="sec"><h3>${esc(t(U.skillsT))}</h3><div><p>${S.resume.skills.map(s => esc(t(s))).join(', ')}</p></div></section><section class="sec"><h3>${esc(t(U.playedT))}</h3><div>${S.resume.played.map(para).join('')}</div></section><section class="sec${S.resumePdf ? '' : ' empty'}"><h3>${esc(t(U.resume))}</h3><div>${S.resumePdf ? `<p><a class="ext" data-pdf href="${S.resumePdf}">${esc(t(U.pdf))}</a></p>` : tba()}</div></section></div>`
+    resume: () => heads(S.resume.title) + (S.resumeFile ? `<p class="dlp"><a class="dl" data-dl href="${S.resumeFile}" download="${esc(S.resumeFileName)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6.5 10L12 15.5 17.5 10M4 20.5h16"/></svg>${esc(t(U.download))}</a></p>` : '') + `<div class="secs">${S.resume.rows.map(r => `<section class="sec"><h3>${esc(t(r[0]))}</h3><div><p class="org">${esc(t(r[1]))}</p>${para(r[2])}</div></section>`).join('')}<section class="sec"><h3>${esc(t(U.skillsT))}</h3><div><p>${S.resume.skills.map(s => esc(t(s))).join(', ')}</p></div></section><section class="sec"><h3>${esc(t(U.playedT))}</h3><div>${S.resume.played.map(para).join('')}</div></section><section class="sec${S.resumePdf ? '' : ' empty'}"><h3>${esc(t(U.resume))}</h3><div>${S.resumePdf ? `<p><a class="ext" data-pdf href="${S.resumePdf}">${esc(t(U.pdf))}</a></p>` : tba()}</div></section></div>`
   };
 
   // The route runs down the left margin of every page, with one ring per section
@@ -77,7 +77,7 @@
       root.innerHTML = `<svg class="route" aria-hidden="true"></svg><div class="vw">${html}<p class="backp"><a href="#home">${esc(t(U.back))}</a></p></div>`; root.hidden = false; root.dataset.view = p ? 'project' : h;
       window.brushBoxes(root, h !== this.last && false); this.last = h; route(); root.querySelectorAll('img').forEach(i => i.addEventListener('load', route)); if (document.fonts) document.fonts.ready.then(route);
       const pdf = root.querySelector('[data-pdf]');
-      if (pdf && S.resumePages) pdf.addEventListener('click', e => {   // the pages (phone number blanked out) are laid out here; the PDF itself is not on the site
+      if (pdf && S.resumePages) pdf.addEventListener('click', e => {   // the page is laid out here, as a picture of the PDF
         e.preventDefault(); const box = pdf.closest('div'); if (box.querySelector('.cvpage')) return;
         box.insertAdjacentHTML('beforeend', S.resumePages.map((u, i) => `<figure class="cvpage">${img(u, t(U.resume) + ' ' + (i + 1)).replace(' loading="lazy"', '')}</figure>`).join('')); box.querySelectorAll('img').forEach(i => i.addEventListener('load', route)); route();
       });
