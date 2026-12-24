@@ -367,8 +367,8 @@ window.SITE = {
       { id: 'films', shape: 'poster', projector: true, name: { en: 'Films', zh: '电影' }, blank: { name: { en: 'Film title', zh: '电影名' }, by: { en: 'Director, year', zh: '导演，年份' } }, items: [
         { cover: 'assets/covers/a-clockwork-orange.webp', name: { en: 'A Clockwork Orange', zh: '发条橙' }, by: { en: 'Stanley Kubrick', zh: '斯坦利·库布里克' }, year: '1971' },
         { cover: 'assets/covers/there-will-be-blood.webp', name: { en: 'There Will Be\u00a0Blood', zh: '血色将至' }, by: { en: 'Paul Thomas Anderson', zh: '保罗·托马斯·安德森' }, year: '2007' },
-        { cover: 'assets/covers/terrorizers.webp', name: { en: 'The Terrorizers', zh: '恐怖分子' }, by: { en: 'Edward Yang', zh: '杨德昌' }, year: '1986', ratio: 0.705 },
         { cover: 'assets/covers/monster.webp', name: { en: 'Monster', zh: '怪物' }, by: { en: 'Hirokazu Kore-eda', zh: '是枝裕和' }, year: '2023', ratio: 0.750 },
+        { cover: 'assets/covers/terrorizers.webp', name: { en: 'The Terrorizers', zh: '恐怖分子' }, by: { en: 'Edward Yang', zh: '杨德昌' }, year: '1986', ratio: 0.705 },
         { cover: 'assets/covers/drive-my-car.webp', name: { en: 'Drive My Car', zh: '驾驶我的车' }, by: { en: 'Ryusuke Hamaguchi', zh: '滨口龙介' }, year: '2021' },
         { cover: 'assets/covers/requiem-for-a-dream.webp', name: { en: 'Requiem for a\u00a0Dream', zh: '梦之安魂曲' }, by: { en: 'Darren Aronofsky', zh: '达伦·阿伦诺夫斯基' }, year: '2000' },
         { cover: 'assets/covers/hidden-man.webp', name: { en: 'Hidden Man', zh: '邪不压正' }, by: { en: 'Jiang Wen', zh: '姜文' }, year: '2018' },
@@ -384,8 +384,8 @@ window.SITE = {
         { cover: 'assets/covers/the-social-network.webp', name: { en: 'The Social Network', zh: '社交网络' }, by: { en: 'David Fincher', zh: '大卫·芬奇' }, year: '2010' },
         { cover: 'assets/covers/in-the-heat-of-the-sun.webp', name: { en: 'In the Heat of\u00a0the\u00a0Sun', zh: '阳光灿烂的日子' }, by: { en: 'Jiang Wen', zh: '姜文' }, year: '1994' },
         { cover: 'assets/covers/the-grandmaster.webp', name: { en: 'The Grandmaster', zh: '一代宗师' }, by: { en: 'Wong Kar-wai', zh: '王家卫' }, year: '2013' },
-        { cover: 'assets/covers/hateful-eight.webp', name: { en: 'The Hateful Eight', zh: '八恶人' }, by: { en: 'Quentin Tarantino', zh: '昆汀·塔伦蒂诺' }, year: '2015' },
-        { cover: 'assets/covers/farewell-my-concubine.webp', name: { en: 'Farewell My Concubine', zh: '霸王别姬' }, by: { en: 'Chen Kaige', zh: '陈凯歌' }, year: '1993', ratio: 0.699 }
+        { cover: 'assets/covers/farewell-my-concubine.webp', name: { en: 'Farewell My Concubine', zh: '霸王别姬' }, by: { en: 'Chen Kaige', zh: '陈凯歌' }, year: '1993', ratio: 0.699 },
+        { cover: 'assets/covers/hateful-eight.webp', name: { en: 'The Hateful Eight', zh: '八恶人' }, by: { en: 'Quentin Tarantino', zh: '昆汀·塔伦蒂诺' }, year: '2015' }
       ] },
       { id: 'music', shape: 'square', name: { en: 'Music', zh: '音乐' }, blank: { name: { en: 'Album title', zh: '专辑名' }, by: { en: 'Artist, year', zh: '音乐人，年份' } }, items: [
         { cover: 'assets/covers/abbey-road.webp', name: 'Abbey Road', by: 'The Beatles', year: '1969' },
@@ -407,13 +407,13 @@ window.SITE = {
         { cover: 'assets/covers/lo-ta-yu-comrade-lover.webp', name: { en: 'Comrade Lover', zh: '爱人同志' }, by: { en: 'Lo Ta-yu', zh: '罗大佑' }, year: '1988' },
         { cover: 'assets/covers/faye-wong-sing-and-play.webp', name: { en: 'Sing and Play', zh: '唱游' }, by: { en: 'Faye Wong', zh: '王菲' }, year: '1998' },
         { cover: 'assets/covers/cui-jian-show-you-colour.webp', name: { en: 'Show You Colour', zh: '给你一点颜色' }, by: { en: 'Cui Jian', zh: '崔健' }, year: '2005' },
-        { cover: 'assets/covers/dou-wei-black-dream.webp', name: { en: 'Black Dream', zh: '黑梦' }, by: { en: 'Dou Wei', zh: '窦唯' }, year: '1994' },
         { cover: 'assets/covers/cui-jian-balls-under-the-red-flag.webp', name: { en: 'Balls Under the\u00a0Red\u00a0Flag', zh: '红旗下的蛋' }, by: { en: 'Cui Jian', zh: '崔健' }, year: '1994' },
         { cover: 'assets/covers/omnipotent-youth-society.webp', name: { en: 'Inside the Cable\u00a0Temple', zh: '冀西南林路行' }, by: { en: 'Omnipotent Youth Society', zh: '万能青年旅店' }, year: '2020' },
         { cover: 'assets/covers/rachmaninov-weissenberg-karajan.webp', name: { en: 'Rachmaninov: Piano\u00a0Concerto No.\u00a02', zh: '拉赫玛尼诺夫：第二钢琴协奏曲' }, by: { en: 'Weissenberg, Karajan', zh: '魏森伯格、卡拉扬' }, year: { en: 'rec.\u00a01972', zh: '1972\u00a0年录音' } },
         { cover: 'assets/covers/sodagreen-trouble.webp', name: { en: 'What’s the Trouble on Your\u00a0Mind', zh: '你在烦恼什么（苏打绿版）' }, by: { en: 'Sodagreen', zh: '苏打绿' }, year: '2024' },
         { cover: 'assets/covers/stefanie-sun-against-the-light.webp', name: { en: 'Against the\u00a0Light', zh: '逆光' }, by: { en: 'Stefanie Sun', zh: '孙燕姿' }, year: '2007' },
-        { cover: 'assets/covers/jay-chou-yeh-hui-mei.webp', name: { en: 'Yeh Hui-mei', zh: '叶惠美' }, by: { en: 'Jay Chou', zh: '周杰伦' }, year: '2003' }
+        { cover: 'assets/covers/jay-chou-yeh-hui-mei.webp', name: { en: 'Yeh Hui-mei', zh: '叶惠美' }, by: { en: 'Jay Chou', zh: '周杰伦' }, year: '2003' },
+        { cover: 'assets/covers/dou-wei-black-dream.webp', name: { en: 'Black Dream', zh: '黑梦' }, by: { en: 'Dou Wei', zh: '窦唯' }, year: '1994' }
       ] }
     ]
   },
