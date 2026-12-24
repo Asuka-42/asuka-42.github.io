@@ -3,7 +3,7 @@
    click a cover behind, or use the two arrows. */
 (function () {
   const S = window.SITE, U = S.ui, A = S.about, { clamp, mix } = window.M, t = v => window.tr(v), esc = s => window.esc(s), $ = s => document.querySelector(s), doc = document.documentElement;
-  const me = $('#me'), mods = $('#mods'), tabs = $('#tabs'), panes = $('#panes'), box = tabs.querySelector('.box'), hist = $('#hist'), rail = $('#merail'), DAMP = 1.5, STEP = 100 * DAMP,      // DAMP: how heavy the wheels feel. STEP: pixels of scrolling for one cover
+  const me = $('#me'), mods = $('#mods'), tabs = $('#tabs'), panes = $('#panes'), box = tabs.querySelector('.box'), hist = $('#hist'), rail = $('#merail'), DAMP = 3, STEP = 100,      // DAMP: how heavy the wheels are (1 = light). STEP: length of one cover in the scroll area
     TALL = matchMedia('(max-width: 820px), (max-aspect-ratio: 1/1)');               // upright: the cover on top, its name in the middle below it
 
   /* ---------- stand-in covers: discs, halves, quarters and bars in the colours of the painting ---------- */
@@ -57,8 +57,8 @@
     tab.type = 'button'; tab.id = 'tab-' + l.id; tab.setAttribute('role', 'tab'); tab.setAttribute('aria-controls', el.id); tabs.appendChild(tab);
     el.innerHTML = `<div class="stg"><div class="scr" tabindex="-1"><div class="stick" aria-hidden="true">${l.items.map((it, k) => `<div class="cv ${l.shape}" data-k="${k}"${it.ratio ? ` style="--r:${it.ratio}"` : ''}>${l.shape === 'square' ? '<i class="lp"></i>' : ''}<div class="fr">${it.cover ? `<img data-src="${it.cover}" alt="" draggable="false">` : art(it.art || serial++, ...GRID[l.shape])}</div><i class="dk"></i></div>`).join('')}</div><div style="height:${(N * LAPS - 1) * STEP}px"></div>${Array.from({ length: N * LAPS }, (q, k) => `<i class="sn" style="top:${k * STEP}px"></i>`).join('')}</div></div><div class="cap3"><div class="tx3" aria-live="polite"></div><p class="ud"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l9 14H3z"/></svg></button><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19L3 5h18z"/></svg></button></p></div>`;
     panes.appendChild(el); const film = l.projector ? projector(el) : null; if (film) el.classList.add('film'); const scr = el.querySelector('.scr'), cards = [...el.querySelectorAll('.cv')], tx = el.querySelector('.tx3'), [up, down] = el.querySelectorAll('.ud button'), fan = FAN[l.shape];
-    let pos = 0, turns = 0, cur = -1, raf = 0, before = 0, held = false, rest = 0;             // turns: full rounds of the wheel that lie before the start of the scroll area
-    const goal = () => turns * N + scr.scrollTop / STEP, mod = i => ((i % N) + N) % N;
+    let pos = 0, turns = 0, cur = -1, raf = 0, before = 0, held = false, rest = 0, pull = 0;             // turns: full rounds of the wheel that lie before the start of the scroll area; pull: how far a finger holds it out of place
+    const goal = () => turns * N + scr.scrollTop / STEP + pull, mod = i => ((i % N) + N) % N;
     function caption(k) {
       const it = l.items[k]; if (film && cur !== k) film.cut(); cur = k; cards.forEach((c, i) => c.classList.toggle('on', i === k));
       const nm = t(it.name || l.blank.name); tx.innerHTML = `<div class="in${[...nm].reduce((n, c) => n + (c > '\u2e80' ? 2 : 1), 0) > 22 ? ' long' : ''}"><p class="num2">${k + 1} / ${N}</p><h4>${esc(nm)}</h4><p>${esc([t(it.by || (it.name ? '' : l.blank.by)), t(it.year)].filter(Boolean).join(t({ en: ', ', zh: '，' })))}</p>${it.note ? `<p class="why">${esc(t(it.note))}</p>` : ''}</div>`;
@@ -72,21 +72,42 @@
       });
       if (best !== cur) caption(best);
     }
-    function tick(now) { raf = 0; const dt = Math.min(.05, (now - before) / 1000 || .016), g = goal(), was = pos; before = now; pos = window.CALM ? g : mix(pos, g, 1 - Math.exp(-dt * 10 / DAMP)); if (Math.abs(pos - g) < .0015) pos = g; if (film) film.wind(pos - was); place(); if (pos !== g) raf = requestAnimationFrame(tick); }
+    function tick(now) { raf = 0; const dt = Math.min(.05, Math.max(0, now - before) / 1000 || .016), g = goal(), was = pos; before = now; pos = window.CALM ? g : mix(pos, g, 1 - Math.exp(-dt * (pull ? 14 : 5.2))); if (Math.abs(pos - g) < .0015) pos = g; if (film) film.wind(pos - was); place(); if (pos !== g) raf = requestAnimationFrame(tick); }
     const wake = () => { if (!raf) { before = performance.now(); raf = requestAnimationFrame(tick); } };
     // The wheel has no end: after the last cover comes the first. The scroll area holds six rounds; once it rests, whole rounds are taken out again, unseen.
     // Only the very first cover keeps an edge on top, so that scrolling up there still leads back to the page.
     function rewind(keep) { const k = Math.floor(scr.scrollTop / STEP / N + .001) - keep; if (round && k > 0) { turns += k; scr.scrollTop -= k * N * STEP; } }
     const settle = () => { clearTimeout(rest); rest = setTimeout(() => { if (held) settle(); else if (scr.scrollTop / STEP >= 3 * N) rewind(1); }, 160); };
     function to(i) { if (!round) i = clamp(i, 0, N - 1); else if (i < 0) { const k = Math.ceil(-i / N); turns -= k; i += k * N; } else if (i >= N * LAPS) { turns += LAPS - 2; i -= (LAPS - 2) * N; } scr.scrollTop = i * STEP; wake(); }
-    scr.addEventListener('scroll', () => { wake(); settle(); }, { passive: true }); scr.addEventListener('touchstart', () => { held = true; }, { passive: true }); for (const n of ['touchend', 'touchcancel']) scr.addEventListener(n, () => { held = false; }, { passive: true }); const now = () => Math.round(scr.scrollTop / STEP); up.addEventListener('click', () => to(now() - 1)); down.addEventListener('click', () => to(now() + 1));
-    // The notches of a mouse wheel are counted here: the first always turns one cover, the next ones are held back by the same weight
-    let mouse = false, dir = 0, when = 0, load = 0, done = 0;
+    const now = () => Math.round(scr.scrollTop / STEP), edge = s => (s < 0 && scr.scrollTop < 1) || (!round && s > 0 && now() >= N - 1), turn = n => { if (n) to(round ? Math.max(0, now() + n) : now() + n); };
+    scr.addEventListener('scroll', () => { wake(); settle(); }, { passive: true }); up.addEventListener('click', () => to(now() - 1)); down.addEventListener('click', () => to(now() + 1));
+    // One movement turns one cover, however hard it was: what rolls on afterwards does not count. Only a long, steady push turns more.
+    // At the first cover a new movement upwards is left to the page, which is the way back to the text above.
+    let dir = 0, when = 0, mouse = false, load = 0, done = 0, mean = 0, peak = 0, low = 0, coast = false, stale = false, last = 0;
+    const begin = a => { load = done = 0; mean = peak = a; coast = stale = false; };
     scr.addEventListener('wheel', e => {
-      const s = Math.sign(e.deltaY), n = performance.now(); if (!s || e.ctrlKey || !mods.classList.contains('live')) return; const fresh = n - when > 260 || s !== dir; when = n; dir = s;
-      if (fresh) mouse = e.deltaMode === 1 || (Math.abs(e.deltaY) >= 50 && !!e.wheelDeltaY && Math.abs(e.wheelDeltaY) % 120 === 0); if (!mouse || (s < 0 && scr.scrollTop < 1) || (!round && s > 0 && now() >= N - 1)) return;
-      e.preventDefault(); load = fresh ? 1 : load + 1 / DAMP; if (fresh) done = 0; const k = Math.floor(load + .01) - done; if (k > 0) { done += k; to(Math.max(0, now() + s * k)); }
+      const s = Math.sign(e.deltaY), n = performance.now(); if (!s || e.ctrlKey) return; const a = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1), fresh = n - when > 240 || (s !== dir && a > 3); when = n;
+      if (fresh) { begin(a); dir = s; mouse = e.deltaMode === 1 || (a >= 50 && !!e.wheelDeltaY && Math.abs(e.wheelDeltaY) % 120 === 0); }
+      if (!mods.classList.contains('live')) { stale = true; return; }            // still the movement that brought the page here
+      if (!done && !stale && edge(s)) return; e.preventDefault(); if (stale) return;
+      if (mouse) load += done || load ? 1 / DAMP : 1;           // the first notch turns a cover, after it every third one of a quick spin
+      else {
+        mean = mean * .65 + a * .35; peak = Math.max(peak, mean); if (!coast && done && mean < peak * .8) { coast = true; low = mean; }
+        if (coast) { low = Math.min(low, mean); if (n - last > 900 && mean > peak * .55) coast = false; else if (n - last < 250 || mean < low * 2 + 8) return; else begin(a); }       // rolling on, until it is pushed again
+        if (done && n - last < 420) return;
+        load += load < 1 ? a / 16 : a / (170 * DAMP); if (load > 1 && !done) load = 1;
+      }
+      const k = Math.floor(load + .01) - done; if (k > 0) { done += k; last = n; if (!edge(s)) turn(s * k); }
     }, { passive: false });
+    // a finger: the wheel follows it heavily, and lets go to the next cover
+    let t0 = null; const live = () => mods.classList.contains('live');
+    scr.addEventListener('touchstart', e => { t0 = live() && e.touches.length === 1 ? { y: e.touches[0].clientY, x: e.touches[0].clientX, on: false, v: 0, py: e.touches[0].clientY, pt: e.timeStamp } : null; }, { passive: true });
+    scr.addEventListener('touchmove', e => {
+      if (!t0) return; const y = e.touches[0].clientY, d = t0.y - y; if (!t0.on) { if (Math.abs(d) < 3 && Math.abs(e.touches[0].clientX - t0.x) < 3) { if (e.cancelable && !edge(Math.sign(d) || 1)) e.preventDefault(); return; } if (Math.abs(e.touches[0].clientX - t0.x) > Math.abs(d) || edge(Math.sign(d)) || !e.cancelable) { t0 = null; return; } t0.on = held = true; }
+      e.preventDefault(); const dt = Math.max(1, e.timeStamp - t0.pt); t0.v = t0.v * .5 + (t0.py - y) / dt * .5; t0.py = y; t0.pt = e.timeStamp; const q = d / (100 * DAMP); pull = round && scr.scrollTop / STEP + q < 0 ? Math.max(q, -scr.scrollTop / STEP) : round ? q : clamp(q, -now() - .15, N - 1 - now() + .15); wake();
+    }, { passive: false });
+    const lift = e => { if (!t0) return; const o = t0; t0 = null; if (!o.on) return; held = false; const q = pull, d = q * 100 * DAMP; pull = 0; const quick = e.type === 'touchend' && e.timeStamp - o.pt < 80 && Math.abs(o.v) > .25 && Math.sign(o.v) === Math.sign(d); turn(Math.sign(d) * (Math.abs(d) > 34 || (quick && Math.abs(d) > 10) ? Math.max(1, Math.round(Math.abs(q))) : 0)); wake(); settle(); };
+    scr.addEventListener('touchend', lift); scr.addEventListener('touchcancel', lift);
     scr.addEventListener('click', e => { const c = e.target.closest('.cv'); if (!c) return; let d = +c.dataset.k - mod(now()); if (round) d = ((d + N / 2) % N + N) % N - N / 2; if (d) to(now() + d); });
     place();
     return { el, tab, place, film, roll() { if (film) { film.lay(); film.run(); } pos = goal() + (window.CALM ? 0 : 1.7); place(); wake(); }, words() { tab.textContent = t(l.name); up.setAttribute('aria-label', t(U.up)); down.setAttribute('aria-label', t(U.down)); caption(cur); }, to, home() { rewind(0); }, get at() { return cur; } };

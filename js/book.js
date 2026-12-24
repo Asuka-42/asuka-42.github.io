@@ -36,7 +36,7 @@
     };
     const y1 = () => Math.round(B.ph * (B.short ? .425 : B.single ? .465 : .865)), plateW = () => Math.round(B.pw * (B.single ? .86 : .84)), plateH = () => Math.round(B.short ? Math.min(plateW() * .60, B.ph * .31) : plateW() * (B.single ? .60 : .82)), plateX = () => Math.round(B.pw * (B.single ? .07 : .08)), plateY = () => Math.round(B.ph * (B.short ? .042 : B.single ? .06 : .085));
     function svg(P, ring, tri) { return `<svg class="pr" viewBox="0 0 ${B.pw} ${B.ph}" aria-hidden="true"><path d="${window.routePath(P, 20)}"/>${ring ? `<circle cx="${ring[0]}" cy="${ring[1]}" r="8.5"/>` : ''}${tri ? `<path class="tri" d="M${tri[0] - 8} ${tri[1] - 9}l16 9l-16 9z"/>` : ''}</svg>`; }
-    function plate(p) { return `<figure class="plate${p.image.includes('sketch-') ? ' sk' : ''}" style="left:${plateX()}px;top:${plateY()}px;width:${plateW()}px;height:${plateH()}px"><img src="${p.image}" alt="${esc(t(p.name))}" draggable="false"${p.compare ? ' style="object-position:30% 100%"' : ''}></figure>`; }
+    function plate(p) { return `<figure class="plate${p.image.includes('sketch-') ? ' sk' : ''}" style="left:${plateX()}px;top:${plateY()}px;width:${plateW()}px;height:${plateH()}px"><img src="${p.image}" alt="${esc(t(p.name))}" draggable="false"${p.compare || p.focus ? ` style="object-position:${p.focus || '30% 100%'}"` : ''}></figure>`; }
     function left(i) {
       if (i < 0 || i >= N) return ''; const p = LIST[i], x = plateX() + plateW() * EXIT, y = y1(), b = plateY() + plateH();
       return plate(p) + `<p class="cap" style="left:${plateX() + (i ? 0 : plateW() * EXIT + 18)}px;top:${b + 9}px">${esc(t(p.caption))}</p>` + svg(i ? [[-2, y], [B.pw + 2, y]] : [[x, b - 1], [x, y], [B.pw + 2, y]]) + `<p class="no">${String(i + 1).padStart(2, '0')}</p>`;

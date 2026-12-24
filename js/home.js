@@ -28,7 +28,7 @@
     const name = { disc: playing ? U.stop : U.play, face: U.face, book: U.book, cart1: U.projects, cart2: part('cart2').name };
     for (const k in wide) delete wide[k]; for (const k in name) { const b = $('#t-' + k); b.querySelector('span').textContent = T(name[k]); }
     if (G && G.tall) sizes(); $('#t-cart1').href = '#' + part('cart1').hash; $('#t-cart2').href = '#' + part('cart2').hash;
-    now.textContent = playing ? `${T(U.playing)}: ${T(S.music.title)}` : '';
+    now.textContent = playing ? T(U.playing) + (S.music.title ? `: ${T(S.music.title)}` : '') : ''; doc.classList.toggle('singing', playing); if (playing) doc.classList.add('sung'); $('#mute').title = T(playing ? U.mute : U.unmute); $('#mute').setAttribute('aria-label', $('#mute').title);
     $('#links').innerHTML = `<li>${S.email ? `<a href="mailto:${S.email}">${S.email}</a>` : `<span class="tba">${T(U.emailTba)}</span>`}</li>` + S.links.map(l => `<li><a href="${l.url}">${l.label}</a></li>`).join('');
     ROWS.length = 0; const row = (id, k) => { const p = S.projects.find(q => q.id === id), i = ROWS.push(p) - 1; return `<li><a href="#work-${p.id}" data-i="${i}"><span class="n">${String(k + 1).padStart(2, '0')}</span><b>${window.esc(T(p.name))}</b><span class="k">${window.esc(T(p.kind))}</span><span class="w">${window.esc(T(p.when))}</span></a></li>`; };
     $('#rows').innerHTML = S.groups.map(g => `<li class="part" id="part-${g.id}"><h3>${window.esc(T(g.name))}</h3><ol>${g.items.map(row).join('')}</ol></li>`).join('');
@@ -41,19 +41,38 @@
   /* ---------- state of every object ---------- */
   const st = { dawn: 0, warm: 0, pt: [.5, .5], time: 0, seed: 0, wet: -1, quill: 0, wipe: [0, 0, 0, 0], leaves: [], clear: false, boil: { title: 0, face: 0, robe: 0 }, disc: { a: 0, v: 0, up: 0, w: 0, y: 0, rot: 0, size: 1, on: 0 }, cart1: { up: 0, w: 0, y: 0, rot: 0, size: 1, on: 0 }, cart2: { up: 0, w: 0, y: 0, rot: 0, size: 1, on: 0 }, line: { a: 0, drop: 1, b: 0, tail: 0 },
     p: { robe: 0, face: 0, quill: 0, disc: 0, cart1: 0, cart2: 0, title: 0 }, sheet: { on: 0, cover: 0, ink: 0, route: 0, frame: 0, mix: 0, rect: { x: 0, y: 0, w: 1, h: 1 } } };
-  const over = {}; let hov = null, held2 = null, lineA = 0, idle = 0, turnOf = 0, titleHover = 0, ready = false, introT = -1, introOver = false, dirty = 3, playing = false, tS = 0, poke = {}, fpos = 0, bookHover = 0, inkRun = 0, sweep = -1, face = { x: .5, y: .5, k: 0 };
+  const over = {}; let hov = null, held2 = null, lineA = 0, idle = 0, turnOf = 0, titleHover = 0, ready = false, introT = -1, introOver = false, dirty = 3, playing = false, tS = 0, poke = {}, fpos = 0, bookHover = 0, sweep = -1, face = { x: .5, y: .5, k: 0 };
   const near = (v, to, rate, dt) => Math.abs(to - v) < .0008 ? to : v + (to - v) * (1 - Math.exp(-dt * rate));
 
   /* ---------- the record ---------- */
-  let audio = null, vol = 0;
-  function toggleMusic() { if (!audio) { audio = new Audio(S.music.src); audio.loop = true; audio.volume = 0; } playing = !playing; if (playing) { const p = audio.play(); if (p && p.catch) p.catch(() => { playing = false; words(); }); } words(); dirty = 3; }
+  // The volume runs through the browser's own mixer: iPhones and iPads do not let a page set the volume of a sound, but they do let it mix.
+  let audio = null, mix2 = null, gain = null, off = 0; const heard = x => { if (audio) audio.volume = x; };
+  function swell(to, sec) {             // from where it is now; it rises gently at first, so that nobody is startled
+    clearTimeout(off); clearInterval(swell.t); const from = gain ? gain.gain.value : audio.volume, up = to > from, f = k => from + (to - from) * (up ? Math.pow(k, 1.6) : k * (2 - k));
+    if (gain) { const n = mix2.currentTime, c = new Float32Array(65); for (let i = 0; i < 65; i++) c[i] = f(i / 64); gain.gain.cancelScheduledValues(n); try { gain.gain.setValueCurveAtTime(c, n, sec); } catch (e) { gain.gain.setValueAtTime(from, n); gain.gain.linearRampToValueAtTime(to, n + sec); } }
+    else { const t = performance.now(); swell.t = setInterval(() => { const k = Math.min(1, (performance.now() - t) / 1000 / sec); heard(clamp(f(k), 0, 1)); if (k === 1) clearInterval(swell.t); }, 60); }
+    if (!to) off = setTimeout(() => { if (!playing) audio.pause(); }, sec * 1000 + 80);
+  }
+  const hush = () => { playing = false; words(); dirty = 3; };
+  function start() { const p = audio.play(); if (p && p.catch) p.catch(e => { if (e && e.name === 'NotAllowedError') hush(); }); }
+  function toggleMusic() {
+    if (!audio) {
+      audio = new Audio(); audio.loop = true; audio.preload = 'auto';
+      const C = window.AudioContext || window.webkitAudioContext; if (C) { try { mix2 = new C(); gain = mix2.createGain(); gain.gain.value = 0; mix2.createMediaElementSource(audio).connect(gain); gain.connect(mix2.destination); } catch (e) { mix2 = gain = null; } } if (!gain) audio.volume = 0;
+      audio.addEventListener('error', hush);
+      audio.addEventListener('playing', () => { if (playing && !audio.risen) { audio.risen = true; swell(S.music.level, S.music.fade); } }); audio.src = S.music.src;
+    }
+    playing = !playing; if (mix2 && mix2.state !== 'running') mix2.resume();
+    if (playing) { const going = !audio.paused && audio.readyState > 2; audio.risen = going; if (going) swell(S.music.level, S.music.fade); else start(); } else swell(0, 1.4);
+    words(); dirty = 3;
+  }
 
   /* ---------- pointer ---------- */
   document.querySelectorAll('.thing').forEach(b => {
     const k = b.id === 't-quill' ? 'book' : b.id.slice(2), on = () => { if (G && G.tall && hov !== k && k in G.fig.things && introOver && !window.CALM && !held2) G.fig.touch(k); hov = k; over[k] = true; b.classList.add('on'); doc.classList.add('touched'); if (k === 'book') flutter(3); dirty = 3; }, off = () => { over[k] = false; if (hov === k) hov = null; b.classList.remove('on'); dirty = 3; };
     b.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') on(); }); b.addEventListener('pointerleave', off); b.addEventListener('focus', () => { if (b.matches(':focus-visible')) on(); }); b.addEventListener('blur', off);
   });
-  $('#t-disc').addEventListener('click', toggleMusic); ['#t-book', '#t-quill'].forEach(q => $(q).addEventListener('click', () => ride(BOOKT)));
+  $('#t-disc').addEventListener('click', toggleMusic); $('#mute').addEventListener('click', toggleMusic); ['#t-book', '#t-quill'].forEach(q => $(q).addEventListener('click', () => ride(BOOKT)));
   pin.addEventListener('pointermove', e => {
     if (!G) return; if (G.tall) { const r = canvas.getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top, u = G.fig.uv(X, Y), q = G.titleQuad(); st.pt = u.pt; over.any = e.pointerType !== 'touch'; over.title = over.any && X > q[0][0] && X < q[1][0] && Y > q[0][1] && Y < q[2][1] && tS < .3; if (over.face) { face.x = mix(face.x, clamp(u.face[0], .1, .9), .35); face.y = mix(face.y, clamp(u.face[1], .1, .9), .35); } dirty = 2; return; }
     const r = canvas.getBoundingClientRect(), a = G.at(0, 0), x = (e.clientX - r.left - a[0]) / a[2] / G.PW, y = (e.clientY - r.top - a[1]) / a[2] / G.PH; st.pt = [x, y]; over.any = e.pointerType !== 'touch';
@@ -116,7 +135,6 @@
     const act = introOver && tS < .5;
     // record
     const D = st.disc, dv = playing ? 1.75 : over.disc && act ? .8 : 0; if (poke.disc) D.v = 1.1; D.v = near(D.v, dv, dv > D.v ? 3 : 1.6, dt); D.a = (D.a + D.v * dt) % 6.28318; if (D.v > .002) live = true;
-    if (audio) { vol = near(vol, playing ? .55 : 0, playing ? 1.6 : 4, dt); audio.volume = clamp(vol, 0, 1); if (!playing && vol < .01 && !audio.paused) audio.pause(); if (vol > 0 && vol < .54) live = true; }
     // The three cut-outs move like stop-motion: twelve pictures a second, next to a painting that never moves.
     // One of them hops now and then, the one under the pointer lifts and wobbles.
     if (act && !window.CALM && !hov && !held2) { idle += dt; if (idle > (G.tall ? 6 : 3.4)) { idle = 0; const c = ['disc', 'cart1', 'cart2'][turnOf++ % 3]; if (G.tall) G.fig.touch(c, .32); else poke[c] = 1; } } else idle = Math.min(idle, 1.5);
@@ -128,13 +146,13 @@
     });
     // face: the paint is dragged aside, never far enough, then painted back
     face.k = near(face.k, over.face && act ? .52 : 0, over.face ? 7 : 3, dt); st.wipe = [face.x, face.y, .24, face.k]; st.boil.face = 0; if (face.k > .002) live = true;
-    // quill and book share the sheet that lies on the page
-    poke.book = 0; bookHover = near(bookHover, over.book && act ? 1 : 0, 5, dt); if (over.book && act) inkRun = Math.min(1, inkRun + dt / 1.5); else if (bookHover < .02) inkRun = 0; if (bookHover > .004) live = true;
-    // the pen draws the red line: first to the label, then, on hover or scroll, into the plan
-    if (introOver && lineA < 1) { lineA = window.CALM ? 1 : Math.min(1, lineA + dt / 1.1); live = true; } const writing = lineA > 0 && lineA < 1 ? 1 : over.book && act && inkRun < 1 ? 1 : bookHover * .25; st.quill = (Math.sin(st.time * 11) * .014 + Math.sin(st.time * 6.1 + 1) * .012) * writing - .012 * bookHover;
+    // under the pointer the book rises a little and turns a few leaves. Its page stays empty: the plan is drawn only after a click or a scroll
+    poke.book = 0; bookHover = near(bookHover, over.book && act ? 1 : 0, 5, dt); if (bookHover > .004) live = true;
+    // the pen draws the red line: first to the label, then, once the ride has begun, into the plan
+    if (introOver && lineA < 1) { lineA = window.CALM ? 1 : Math.min(1, lineA + dt / 1.1); live = true; } const writing = lineA > 0 && lineA < 1 ? 1 : 0; st.quill = (Math.sin(st.time * 11) * .014 + Math.sin(st.time * 6.1 + 1) * .012) * writing;
     // scroll stages
     const k = tS, tall = G.tall, eye = tall ? eye0(k) : ss(.06, 1.75, k), lean = tall ? eye : Math.max(eye, .17 * bookHover); const plate = ss(4.55, 5.45, k);
-    sh.on = tall ? ss(.03, .14, k) : Math.max(ss(.03, .14, k), ss(.02, .2, bookHover)); sh.cover = ss(.6, 1, eye); sh.ink = tall ? clamp((k - .62) / .72, 0, 1) : Math.max(clamp((k - .3) / .85, 0, 1), inkRun); sh.route = tall ? clamp((k - 1.22) / .68, 0, 1) : Math.max(clamp((k - .55) / 1.3, 0, 1), inkRun > .45 ? (inkRun - .45) / .55 : 0); const e = lineA < 1 ? lineA : 1; st.line = { a: e * e * (3 - 2 * e), drop: 1 - ss(.05, .3, k), b: tall ? clamp((k - .82) / .42, 0, 1) : Math.max(ss(.2, .55, k), ss(0, .45, inkRun)), tail: ss(1.4, 1.95, k) };
+    sh.on = tall ? ss(.03, .14, k) : Math.max(ss(.03, .14, k), ss(.02, .2, bookHover)); sh.cover = ss(.6, 1, eye); sh.ink = tall ? clamp((k - .62) / .72, 0, 1) : clamp((k - .3) / .85, 0, 1); sh.route = tall ? clamp((k - 1.22) / .68, 0, 1) : clamp((k - .55) / 1.3, 0, 1); const e = lineA < 1 ? lineA : 1; st.line = { a: e * e * (3 - 2 * e), drop: 1 - ss(.05, .3, k), b: tall ? clamp((k - .82) / .42, 0, 1) : ss(.2, .55, k), tail: ss(1.4, 1.95, k) };
     if (k > .3) st.quill += Math.sin(k * 60) * .012 * (1 - ss(.9, 1.3, k)) * ss(.3, .5, k);
     let f = clamp((k - 2.1) / 2.05, 0, 1); f = f * f * (3 - 2 * f) * .35 + f * .65; const want = f * (NF - 1), still = Math.abs(t - tS) < .002, tgt = still ? Math.round(want) : want; fpos = window.CALM ? (want < 6 ? 0 : want < 50 ? 20 : 63) : near(fpos, tgt, 16, dt); if (Math.abs(fpos - tgt) > .004) live = true; sh.frame = fpos; if (fpos > .02) showFrame(fpos);
     // full view -> plate in the book
@@ -180,7 +198,7 @@
 
   /* ---------- project list: the preview is brushed in ---------- */
   const peek = $('#peek'); let peekI = -1;
-  function showPeek(i) { if (i === peekI) return; peekI = i; route.querySelectorAll('circle').forEach(c => c.classList.toggle('hot', +c.dataset.i === i)); if (i < 0) return; const d = document.createElement('div'); d.className = 'pk'; d.innerHTML = `<img src="${ROWS[i].image}" alt="">`; peek.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('in'))); while (peek.children.length > 3) peek.firstChild.remove(); setTimeout(() => { while (d.previousSibling) d.previousSibling.remove(); }, 900); }
+  function showPeek(i) { if (i === peekI) return; peekI = i; route.querySelectorAll('circle').forEach(c => c.classList.toggle('hot', +c.dataset.i === i)); if (i < 0) return; const d = document.createElement('div'); d.className = 'pk'; d.innerHTML = `<img src="${ROWS[i].image}" alt=""${ROWS[i].focus ? ` style="object-position:${ROWS[i].focus}"` : ''}>`; peek.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('in'))); while (peek.children.length > 3) peek.firstChild.remove(); setTimeout(() => { while (d.previousSibling) d.previousSibling.remove(); }, 900); }
   // It always hangs in the middle of the screen: while the list is there, and whenever the mouse touches a line that can be seen.
   // Tablets do not report when a finger has left, so nothing here waits for that: with a finger, the line in the middle of the screen picks the picture.
   let held = null, finger = touch;

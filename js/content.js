@@ -16,9 +16,11 @@ window.SITE = {
     { label: 'asukalib.framer.website', url: 'https://asukalib.framer.website/' }
   ],
 
-  music: {                          // swap the file and the title for your own track
-    src: 'assets/side-a.mp3',
-    title: { en: 'Side A, placeholder loop', zh: 'A 面，占位循环曲' }
+  // Silent until the record is clicked. Then it comes up slowly, over `fade` seconds, and stays quiet: `level` is the final volume, from 0 to 1.
+  // To change the music, change the file, the title and, for a louder or softer recording, the level.
+  music: {
+    src: 'assets/music.mp3', level: .312, fade: 6,
+    title: ''                       // shown after "Playing", for example 'Title, Artist'; empty shows no name
   },
 
   // what the console and the pile of cases open
@@ -32,7 +34,7 @@ window.SITE = {
     work: { en: 'Work', zh: '作品' }, about: { en: 'About me', zh: '关于我' }, resume: { en: 'Résumé', zh: '简历' }, up: { en: 'Previous cover', zh: '上一张' }, down: { en: 'Next cover', zh: '下一张' }, contact: { en: 'Contact', zh: '联系' },
     selected: { en: 'Selected work', zh: '精选作品' }, skip: { en: 'Skip intro', zh: '跳过开场' }, other: { en: '中文', zh: 'English' },
     pan: { en: 'Drag sideways to see the whole desk.', zh: '左右拖动，看完整张桌子。' },
-    play: { en: 'Play music', zh: '播放音乐' }, stop: { en: 'Stop music', zh: '停止播放' }, projects: { en: 'Projects', zh: '游戏项目' }, playing: { en: 'Playing', zh: '正在播放' },
+    play: { en: 'Play music', zh: '播放音乐' }, stop: { en: 'Stop music', zh: '停止播放' }, mute: { en: 'Mute the music', zh: '静音' }, unmute: { en: 'Music on', zh: '打开音乐' }, projects: { en: 'Projects', zh: '游戏项目' }, playing: { en: 'Playing', zh: '正在播放' },
     book: { en: 'Open my work', zh: '翻开我的作品' }, face: { en: 'About me', zh: '关于我' }, insert: { en: 'Open', zh: '打开' },
     plan: { en: 'Plan', zh: '平面图' }, blockout: { en: 'Blockout', zh: '白盒' }, light: { en: 'Lit scene', zh: '打光场景' },
     lightNote: { en: 'Real whitebox, lit in Unreal Engine 5', zh: '真实白盒，UE5 实机灯光' },
@@ -45,9 +47,9 @@ window.SITE = {
 
   // The parts of Work, from top to bottom, and the projects in each. One project may stand in two parts.
   groups: [
-    { id: 'level', hash: 'level-design', name: { en: 'Level Design', zh: '关卡作品' }, items: ['medicine', 'museum', 'please-act-normal', 'tiny-escape'] },
+    { id: 'level', hash: 'level-design', name: { en: 'Level Design', zh: '关卡作品' }, items: ['medicine', 'museum', 'please-act-normal', 'tiny-escape', 'stone-mason'] },
     { id: 'intern', hash: 'internship', name: { en: 'Internship', zh: '实习经历' }, items: ['tripeaks'] },
-    { id: 'game', hash: 'game-projects', name: { en: 'Game Projects', zh: '游戏项目' }, items: ['behave', 'shadow-hop', 'tommy', 'shoemaker', 'please-act-normal'] }
+    { id: 'game', hash: 'game-projects', name: { en: 'Game Projects', zh: '游戏项目' }, items: ['behave', 'shadow-hop', 'tommy', 'shoemaker', 'please-act-normal', 'redemption', 'chat-bubble'] }
   ],
 
   // Order here = which project "Next project" leads to
@@ -156,6 +158,38 @@ window.SITE = {
       sections: {
         overview: { en: 'Made within the time limit of the Global Game Jam.', zh: '在 Global Game Jam 的限时内完成。' }, role: { en: 'Level design.', zh: '关卡设计。' }, tools: 'Unreal Engine',
         flow: { text: { en: 'Forest path, cabin in the woods, then the maze.', zh: '林间小路，林中木屋，然后是迷宫。' }, image: 'assets/sketch-escape.webp' }
+      }
+    },
+    {
+      // An article he wrote for GCORES (gcores.com/articles/198310). The four points are the ones from the old site, the rest is taken from the article itself.
+      id: 'stone-mason', title: 'STONE MASON', name: { en: "God of War: Stone Mason", zh: "新《战神》石匠关卡拆解" },
+      kind: { en: "Level breakdown, article on GCORES", zh: "关卡分析文章，发表于机核" }, tools: 'God of War (2018)', when: '2025.05',
+      line: { en: "This article takes apart the Stone Mason level in God of War (2018), split into four areas, with a summary at the end.", zh: "拆解并讨论《战神 4》中的石匠关卡。由于关卡过于庞大，为方便分析会将其拆成四个区域，最后进行总结。" },
+      image: 'assets/stone-mason.webp', caption: { en: "God of War (2018), the Stone Mason level", zh: "《战神》（2018），石匠关卡" },
+      hide: ['role', 'tools', 'time', 'video', 'pacing', 'blockout', 'combat', 'environment', 'iterations', 'challenges', 'reflection'],
+      rename: { overview: { en: "What it covers", zh: "分析了什么" }, goals: { en: "Difficulty that rises in waves", zh: "振荡向上的难度" }, layout: { en: "What the level does well", zh: "设计优点" }, flow: { en: "Weak points and how to improve them", zh: "设计缺点及改进" }, final: { en: "Full article", zh: "全文" } },
+      sections: {
+        overview: { list: [
+          { en: "How to use frameworks and consistent visual language to guide players along key paths.", zh: "如何利用框架和一致的视觉语言，指引玩家走上关键道路。" },
+          { en: "How to modulate players’ emotional curves through in-game combat, creating an oscillating upward RPG curve.", zh: "如何通过战斗调节玩家的情感曲线，形成振荡向上的 RPG 曲线。" },
+          { en: "How to evoke spatial emotional resonance in players through scene design.", zh: "如何通过场景的布置来激发玩家的空间情感共鸣。" },
+          { en: "Dissecting the final boss battle from narrative and combat perspectives, along with pacing control.", zh: "从叙事和战斗两个方面拆解最后的 BOSS 战，以及它的节奏控制。" } ] },
+        goals: { text: { en: "If difficulty climbed like a staircase, players could easily predict how hard the next fight would be, and facing trouble all the time they would be under constant pressure. Tension and release, the way God of War does it, helps players get into flow.", zh: "试想一下，如果难度呈阶梯上升，玩家便很容易预计到下一场战斗的难度，而且总是面对困境，会持续有心理压力。《战神》中这样张弛有度的战斗难度设计，更有助于玩家进入心流的状态。" }, terms: [
+          [{ en: "The first four fights", zh: "前四场战斗" }, { en: "Low → medium → low → high", zh: "低 → 中 → 低 → 高" }],
+          [{ en: "The six phases of the double boss fight", zh: "双 BOSS 战的六个阶段" }, { en: "Medium → easy → hard → easy → hell → easy", zh: "中等 → 简单 → 困难 → 简单 → 地狱 → 简单" }] ] },
+        layout: { list: [
+          { en: "Fights create the high points of the emotional curve; story and exploration, placed between two fights, control the pace and create the lows. Together they give a curve that rises in waves.", zh: "通过战斗创造情感曲线的高点，再将叙事和探索安排在两场战斗之间，控制游戏节奏，制造情感低谷。三者结合，便创造出了振荡向上的情感曲线。" },
+          { en: "Fights and puzzles both follow the same logic: learn, practise, challenge, surprise.", zh: "战斗和探索中的解密元素均遵循了学习、练习、挑战、惊喜的设计逻辑，使游玩过程层层递进。" },
+          { en: "The developers keep strictly to their design metrics, which makes the whole level believable and consistent.", zh: "开发者严格遵守了设计 metrics，这让整个关卡变得更加真实可信且自洽。" },
+          { en: "Composition separates the critical path from the optional ones, so players can explore as they like and rarely take a side path by mistake.", zh: "擅于利用构图让玩家分辨出关键道路和非关键道路，可以根据自己的意愿进行探索，减少了想走主线却进入支线的概率。" },
+          { en: "The story does not rely on text. Words draw a circle with a gap in it, and environmental storytelling lets players fill the gap.", zh: "不依赖文字来叙事，而是通过文字描绘出一个空缺的圆环，再通过环境叙事来填补空缺。" },
+          { en: "It is an efficient level: existing mechanics are reused with small changes, so the puzzles share one logic and still feel fresh.", zh: "高效的关卡设计：重复并带有修饰地使用现有的游戏机制创造谜题，底层逻辑虽然一样，但仍具有一定新鲜感。" },
+          { en: "Space carries emotion: open scenes build an epic feeling, narrow ones limit movement and create tension.", zh: "利用开阔的场景构建壮阔的史诗感，利用狭窄的空间限制玩家行动从而创造紧张感。" } ] },
+        flow: { list: [
+          { en: "Few kinds of enemies. The werewolf is new; those that come later are reskins of earlier ones. New move sets would help without designing new enemies.", zh: "怪物种类较少，虽然引入了新怪物狼人，但随后出现的怪物都是原先怪物的换皮。可以为其增加新的动作模组，这样不用设计新的怪物，工作量相对较小。" },
+          { en: "The scenes all share one style, inside and outside. A place that survived the giant’s death, full of green, would refresh the eye.", zh: "整个关卡场景较为单一，室内室外都是一个风格。可以搭建一个在巨人死后幸免于难的场景，里面生机盎然，布满绿色植被，给玩家以视觉上的调剂。" },
+          { en: "Almost no side paths. One could start at the puzzle chest in the second area, which comes early and already has a door that opens with a puzzle.", zh: "几乎不存在支线路径。可以在第二个区域的解密宝箱处增加一条路径，因为这里原本就设计了一个通过解密才能开启的门，并且位于游戏的前中期。" } ] },
+        final: { text: { en: "The full article is in Chinese.", zh: "文章发表在机核。" }, link: { url: 'https://www.gcores.com/articles/198310', label: { en: "Read the article on GCORES", zh: "阅读全文" } } }
       }
     },
     {
@@ -270,6 +304,24 @@ window.SITE = {
           [{ en: "Playtest 3", zh: "第 3 次试玩" }, { en: "To assemble a complete sole, you need 1 Sole-grain + 1 Sole-material. However, there are only two types of Sole-grain, with 3 tiles of each type (6 tiles total). This limited supply often prevents some players from completing a full pair of shoes during the Shoemaking phase. Solution: Increase the number of Sole-grain to 6 per type.", zh: "拼出一个完整的大底，需要 1 张大底纹路 + 1 张大底材料。但大底纹路只有两种，每种 3 张，一共 6 张。数量不够，常常有玩家在制鞋阶段凑不出一双完整的鞋。解决办法：每种大底纹路加到 6 张。" }] ] },
         final: { image: 'assets/shoemaker-cards.webp' }
       }
+    },
+    {
+      id: 'redemption', title: 'REDEMPTION', name: { en: "Redemption", zh: "《救赎》" },
+      kind: { en: "Practice project", zh: "练习作品" }, tools: { en: "Game level design / Gameplay design", zh: "关卡设计 / 玩法设计" }, when: null,
+      line: { en: "A 2.5D escape room puzzle game.", zh: "一款 2.5D 密室解谜游戏。" },
+      image: 'assets/redemption.webp', focus: '0% 50%', caption: { en: "Title screen", zh: "标题画面" }, hide: ['goals', 'layout', 'flow', 'pacing', 'blockout', 'combat', 'environment', 'iterations', 'challenges', 'final', 'reflection'],
+      sections: { role: { en: "Game level design / Gameplay design.", zh: "关卡设计 / 玩法设计。" } }
+    },
+    {
+      id: 'chat-bubble', title: 'BATTLE! CHAT BUBBLE', name: 'Battle! Chat Bubble',
+      kind: { en: "Practice project", zh: "练习作品" }, tools: { en: "Game level design / Gameplay design", zh: "关卡设计 / 玩法设计" }, when: null,
+      line: { en: "A 2D platform dodge game. Most levels were designed around the game’s core mechanics.", zh: "一款 2D 平台躲避游戏，大部分关卡围绕游戏的核心机制设计。" },
+      image: 'assets/chat-bubble.webp', focus: '0% 50%', caption: { en: "Title screen", zh: "标题画面" }, hide: ['goals', 'layout', 'flow', 'pacing', 'blockout', 'combat', 'environment', 'iterations', 'challenges', 'final', 'reflection'],
+      sections: { role: { list: [
+          { en: "Participate in the initial brainstorming sessions for game design, engage in divergent thinking based on the official theme, select references, and ultimately determine the core gameplay mechanics and general flow of the game.", zh: "参与前期的头脑风暴，根据官方主题发散思考、挑选参考，最终确定核心玩法机制和游戏的大致流程。" },
+          { en: "Most levels were designed around the game’s core mechanics. By introducing new mechanics and varying the gameplay pace, we addressed the issue of repetitive progression and enhanced the game’s overall appeal.", zh: "大部分关卡围绕核心机制设计。通过引入新机制、变化游戏节奏，解决了流程重复的问题，提升了整体吸引力。" },
+          { en: "Collaborate with another planner to draft the project proposal, and provide the programming, art, and sound teams with a detailed list of requirements based on the proposal to ensure the project’s successful completion.", zh: "和另一位策划合作撰写策划案，并据此给程序、美术、音效整理详细的需求清单，保证项目顺利完成。" },
+          { en: "Assist the copywriter in crafting in-game text to ensure it aligns with the level’s theme.", zh: "协助文案撰写游戏内的文字，让它贴合关卡的主题。" } ] } }
     }
   ],
 
