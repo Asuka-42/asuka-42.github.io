@@ -122,16 +122,52 @@
       draw('line', [], { uInk: S.red, uAlpha: alpha }, o, ix);
     }
     const soft = (P, r) => { const o = [P[0]]; for (let i = 1; i < P.length - 1; i++) { const a = P[i - 1], b = P[i], c = P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, m = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1, q = Math.min(r, l / 2, m / 2), A = [b[0] - (b[0] - a[0]) / l * q, b[1] - (b[1] - a[1]) / l * q], C = [b[0] + (c[0] - b[0]) / m * q, b[1] + (c[1] - b[1]) / m * q]; for (let k = 0; k <= 6; k++) { const t = k / 6, u = 1 - t; o.push([u * u * A[0] + 2 * t * u * b[0] + t * t * C[0], u * u * A[1] + 2 * t * u * b[1] + t * t * C[1]]); } } o.push(P[P.length - 1]); return o; };
+    // ---------- the red as a liquid: blood on the sword, ink under the pen ----------
+    // a way for it: points on screen, with the length along them
+    const way = P => { const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const all = L[L.length - 1]; return { all, at: s => { s = clamp(s, 0, all); let i = 1; while (i < P.length - 1 && L[i] < s) i++; const k = (s - L[i - 1]) / ((L[i] - L[i - 1]) || 1), dx = P[i][0] - P[i - 1][0], dy = P[i][1] - P[i - 1][1], l = Math.hypot(dx, dy) || 1; return [mix(P[i - 1][0], P[i][0], k), mix(P[i - 1][1], P[i][1], k), dx / l, dy / l]; } }; };
+    const curve = P => { const o = []; for (let i = 0; i < P.length - 1; i++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(P.length - 1, i + 2)]; for (let j = 0; j < 9; j++) { const t = j / 9, f = k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); o.push([f(0), f(1)]); } } o.push(P[P.length - 1]); return o; };
+    const hash = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); }, wob = (x, s) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return mix(hash(i + s * 57), hash(i + 1 + s * 57), u) * 2 - 1; };
+    const DEEP = [.58, .085, .055], SHINE = [.96, .55, .46];
+    const strip = (E, col, alpha) => { const n = E.length; if (n < 2) return; const o = new Float32Array(n * 10), ix = new Uint16Array((n - 1) * 6); E.forEach(([x, y, nx, ny, h], i) => { h += .5; o.set([x - nx * h, y - ny * h, 0, 0, h, x + nx * h, y + ny * h, 0, 1, h], i * 10); if (i < n - 1) ix.set([i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2], i * 6); }); draw('line', [], { uInk: col, uAlpha: alpha }, o, ix); };
+    const fan = (c, R, col, alpha) => { const n = R.length, o = new Float32Array((n + 1) * 5), ix = new Uint16Array(n * 3); o.set([c[0], c[1], 0, .5, 8], 0); R.forEach((p, i) => { o.set([p[0], p[1], 0, 0, 8], (i + 1) * 5); ix.set([0, i + 1, (i + 1) % n + 1], i * 3); }); draw('line', [], { uInk: col, uAlpha: alpha }, o, ix); };
+    const disc = (x, y, a, b, col, alpha) => { if (a > .2) fan([x, y], Array.from({ length: 36 }, (_, i) => [x + Math.cos(i / 18 * Math.PI) * (a + .4), y + Math.sin(i / 18 * Math.PI) * (b + .4)]), col, alpha == null ? 1 : alpha); };
+    // Liquid from s0 to s1 along a way. n: half its width (a number, or by length). r: the drop at its head, pointed above and round below, `long` times as long as r.
+    // rough: how uneven its edge is; point: it begins from nothing over this length; bead: a small one on its way down the line
+    function pour(W, s0, s1, n, o) {
+      o = o || {}; if (s1 - s0 < .3) return; const r = o.r || 0, len = r * (o.long || 3.6), N = Math.min(300, Math.max(8, Math.ceil((s1 - s0) / .9))), E = [];
+      const half = s => { let h = typeof n === 'function' ? n(s) : n; const e = s1 - s; h *= 1 + (o.rough || 0) * wob(s * .13, o.seed || 1); if (o.point) h *= ss(-.3, o.point, s - s0); if (o.bead != null) h += o.size * Math.exp(-Math.pow((s - o.bead) / (s > o.bead ? 3.2 : 6.5), 2)); if (r > h) { if (e < r) return r * Math.sqrt(Math.max(0, 1 - Math.pow((r - e) / r, 2))); const q = (e - r) / (len - r); if (q < 1) return h + (r - h) * Math.pow((1 + Math.cos(Math.PI * q)) / 2, 1.08); } else if (e < h) h *= Math.sqrt(Math.max(0, 1 - Math.pow((h - e) / h, 2))); return h; };
+      for (let i = 0; i <= N; i++) { let s = mix(s0, s1, i / N); const p = W.at(s); E.push([p[0], p[1], -p[3], p[2], half(s)]); } strip(E, S.red, o.alpha == null ? 1 : o.alpha);
+      if (r > 2.4 && !o.flat) { const p = W.at(s1 - r), k = ss(2.4, 4, r); wet(p[0], p[1], r, k); }
+    }
+    // Light on a drop: the side away from the lamp is darker, and one thin light runs down the other side, following its shape up to the point
+    function wet(x, y, r, a) {
+      const D = [], G_ = []; for (let i = 0; i <= 14; i++) { const q = i / 14, t = mix(-.5, 2.5, q), w = r * .20 * Math.sin(Math.PI * q); D.push([x + Math.cos(t) * (r - w - .3), y + Math.sin(t) * (r - w - .3), Math.cos(t), Math.sin(t), Math.max(0, w)]); } strip(D, DEEP, .8 * a);
+      for (let i = 0; i <= 9; i++) { const q = i / 9, yy = mix(.28, -1.15, q), xx = -mix(.56, .20, Math.pow(q, 1.4)) + .10 * (1 - q) * (1 - q); G_.push([x + xx * r, y + yy * r, .95, .3, r * .075 * Math.sin(Math.PI * Math.min(1, q * .9 + .08))]); } strip(G_, SHINE, .85 * a);
+    }
+    // a drop has landed and opens into the ring of the button. t: seconds since then
+    function land(x, y, t, r, soft) { const q = soft ? 0 : Math.exp(-t * 8) * Math.cos(t * 26), R = mix(r, 9, ss(0, soft ? .34 : .12, t)), hole = 5.5 * (soft ? ss(.22, .62, t) : ss(.14, .44, t)); disc(x, y + q * 1.4, R * (1 + .36 * q), R * (1 - .32 * q), S.red); if (hole > .3) disc(x, y, hole - .4, hole - .4, [0, 0, 0]); }
+    function splash(x, y, t, n) { t -= .03; if (t < 0 || t > .6) return; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i % 2 ? 1 : -1) * (.35 + .95 * hash(i * 3 + 2)), v = 48 + 92 * hash(i * 7 + 1), r = (.6 + 1.1 * hash(i * 5 + 2)) * (1 - ss(.3, .6, t)); disc(x + Math.cos(a) * (8 + v * t), y + Math.sin(a) * (5 + v * t) + 260 * t * t, r, r * 1.3, S.red); } }
+    const blot = (x, y, a, b, rag, seed) => { if (a > .5) fan([x, y], Array.from({ length: 64 }, (_, i) => { const q = i / 32 * Math.PI, C = Math.cos(q), N = Math.sin(q), k = 1 + rag * (.55 * wob(C * 1.7 + 5, seed) + .55 * wob(N * 1.7 + 9, seed + 1) + .25 * wob(C * 5 + N * 4 + 20, seed + 2)); return [x + C * a * k, y + N * b * k]; }), S.red, 1); };
+    Object.assign(S, { liquid: { way, curve, pour, land, splash, blot, disc } });
     // The route starts at the nib. It runs round the page to the gate where the route of the plan begins.
     // At rest a second arm falls off the book and leads to the label on the table: that is the way into the work.
     function penLine(st, H, near) {
       const l = st.line, q = turn(GRIP, st.quill, 1)(NIB), w = Math.max(3.4, near * .0047), r = Math.max(5, near * .016), y = mix(.93, .975, ss(0, .4, V.t)), u = .5 + (S.deskAt(DROP[0], 600)[0] - H(.5, y)[0]) / (H(1, y)[0] - H(0, y)[0]), a = [S.at(q[0], q[1]), H(.05, .06), H(.05, y)], fall = [S.deskAt(DROP[0], 600), S.deskAt(DROP[0], 650), S.deskAt(DROP[0], DROP[1] - 9)];
-      if (l.a < 1) { ribbon(soft([...a, H(u, y), ...fall], r), 0, l.a, w, 1); return; }
-      if (l.drop > 0) ribbon(soft([H(u - .04, y), H(u, y), ...fall], r), 0, l.drop, w, S.cam.dim);
-      ribbon(soft([...a, H(START[0], y), H(START[0], START[1])], r), l.tail, mix(near < 1 ? 1 : ARM(a, H, y), 1, l.b), w, 1);
+      // Ink: it spreads under the nib, runs over the page to its edge, gathers there, and falls. As the book turns to the reader the short cut over the page moves out to the margin
+      const m = ss(.04, .4, V.t), nib = a[0], on = [nib, H(.10, .40), H(.17, .66), H(.26, .82), H(.38, .91)], edge = H(u, y), c = curve([...on, H(mix(.38, u, .6), y)]), sheet = [...c, ...soft([c[c.length - 1], edge, [fall[0][0], edge[1] + 6]], 5).slice(1)], arm = way([[fall[0][0], edge[1] + 3], fall[1], S.deskAt(DROP[0], DROP[1])]), hw = w / 2;
+      const T = l.t == null ? 99 : l.t, R = Math.min(8.8, w * 1.62 * Math.max(1, S.s / .86)), big = 3.7 * w * Math.pow(ss(0, .8, T), .7) * l.drop; if (l.drop > 0) blot(nib[0] + 1.2, nib[1] + 2.6, big, Math.max(big * .25, 1), .22, 4);
+      if (l.a < 1) {
+        const A = way(sheet), run = ss(.4, 1.2, T); pour(A, 0, A.all * run, s => hw * mix(.75, 1, ss(0, 20, s)), { r: run < 1 ? w * .85 : 0, rough: .24, seed: 6 });
+        const full = ss(1.1, 1.72, T), q = R * Math.pow(full, .6), off = 1.75, hang = q * 3.1, d = T - off, all = arm.all, g = 8.2 * all, hit = off + Math.sqrt(2 * Math.max(0, all - R * 3.1) / g); if (full <= 0) return;
+        if (T < hit) pour(arm, 0, d < 0 ? hang : Math.min(all, hang + g * d * d / 2), d < 0 ? mix(.4, .8, full) : .8, { r: q, long: d < 0 ? 3.1 : 3.1 + 1.5 * ss(0, .25, d) });
+        else { const e = T - hit; pour(arm, 0, all, s => mix(.8, hw, ss(0, 1, (e * all * 2.6 - s * .8) / 50))); splash(arm.at(all)[0], arm.at(all)[1], e, 9); land(arm.at(all)[0], arm.at(all)[1], e, R); }
+        return;
+      }
+      if (l.drop > 0) { if (l.drop < 1) ribbon(soft([H(u - .04, y), H(u, y), ...fall], r), 0, l.drop, w, S.cam.dim); else { pour(arm, 0, arm.all, hw, { bead: l.bead > 0 ? arm.all * l.bead : null, size: w * .42 }); } }
+      { const G0 = curve([...on, H(mix(.38, START[0], .4), y), H(START[0] - .06, y)]), old = soft([...a, H(START[0], y), H(START[0], START[1])], r); let P = [...G0, ...soft([G0[G0.length - 1], H(START[0], y), H(START[0], START[1])], r).slice(1)];
+        if (m >= 1) P = old; else if (m > 0) { const p = way(P), q = way(old), n = 90; P = Array.from({ length: n + 1 }, (_, i) => { const x = p.at(p.all * i / n), y1 = q.at(q.all * i / n); return [mix(x[0], y1[0], m), mix(x[1], y1[1], m)]; }); }
+        const A = way(P); let s = 0; for (let i = 0, b = 1e9; i <= 60; i++) { const p = A.at(A.all * i / 60), e = Math.hypot(p[0] - edge[0], p[1] - edge[1]); if (e < b) { b = e; s = i / 60; } } ribbon(P, l.tail, mix(near < 1 ? 1 : s, 1, l.b), w, 1); }
     }
-    // how much of the way to the gate is already drawn when the line reaches the edge of the book
-    function ARM(a, H, y) { const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), e = H(.5, y), g = H(START[0], y), k = d(a[0], a[1]) + d(a[1], a[2]) + d(a[2], e); return k / (k + d(e, g) + d(g, H(START[0], START[1]))); }
     S.titleQuad = () => {           // on a phone the title is placed on its own, across the width
       const L = LAYERS.title; if (!S.tall) { const lift = S.oy * .45; return box(L, .5).map(p => [p[0], p[1] - lift * (1 - ss(0, .3, S.cam.k))]); }
       return S.fig.title();

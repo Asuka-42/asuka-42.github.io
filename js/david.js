@@ -7,7 +7,7 @@
     base: [0, 400, 1880, 2220], hand: [1553, 1103, 272, 259], shirt: [508, 1152, 758, 918], sword: [9, 1980, 1161, 848], face: [771, 618, 381, 333],
     box: [1492, 1484, 347, 448], con: [1521, 1974, 289, 495], rec: [1417, 2514, 498, 399], 'in-box': [1597, 1498, 114, 48], 'in-con': [1597, 1987, 114, 48], 'in-rec': [1597, 2530, 114, 48], end: [1603, 2889, 103, 98], tail: [1346, 1115, 378, 194], label: [1728.2, 2717.1, 56.5]
   };
-  const CX = 1654, WR = 62, END = 2912, LOW = 2976, TOP = 440, TIP = [1165, 2822], HILT = [60, 2050], START = [.836, .853], TITLE = 252 / 597, LEFT = -8;      // LEFT: the whole hilt stays on the screen
+  const CX = 1654, WR = 62, END = 2912, LOW = 2976, TOP = 440, TIP = [1165, 2822], HILT = [60, 2050], HILT0 = [165, 2122], START = [.836, .853], TITLE = 252 / 597, LEFT = -8;      // LEFT: the whole hilt stays on the screen
   // the things from top to bottom: where the rope goes in, their middle, right and lower edge
   const THING = { cart2: { n: 'box', hole: 1506.7, mid: 1694, edge: 1794, low: 1888, half: 142 }, cart1: { n: 'con', hole: 1995.2, mid: 2208, edge: 1766, low: 2426, half: 112 }, disc: { n: 'rec', hole: 2538.7, mid: 2717, edge: 1873, low: 2870, half: 215 } }, ORDER = ['cart2', 'cart1', 'disc'];
   const { clamp, mix, ss } = window.M;
@@ -80,7 +80,20 @@
     // the red line: from the point of the sword straight down, behind the plan, round its lower edge and up to the gate where the route begins
     F.line = (st, front) => {
       const l = st.line; if (l.a <= 0) return; const Hm = G.homog(page), t = at(TIP[0] - 6, TIP[1] - 6), low = Hm(.5, 1.10)[1], s = Hm(START[0], START[1]), w = Math.max(4, Math.min(5, S.vw * .011)), P = [t, [t[0], low], [s[0], low], s], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), A = d(P[0], P[1]), all = A + d(P[1], P[2]) + d(P[2], P[3]);
-      const head = l.a < 1 ? (S.vh + 12 - t[1]) * l.a / all : mix(A / all, 1, l.b), tail = l.tail; if (front) { const e = Hm(START[0], .995), q = 1 - (d(e, s)) / all; if (head > q) G.ribbon(P, Math.max(tail, q), head, w, 1); } else G.ribbon(l.b > .02 ? G.soft(P, 14) : P, tail, head, w, 1);
+      const head = l.a < 1 ? (S.vh + 12 - t[1]) * l.a / all : mix(A / all, 1, l.b), tail = l.tail, Q = S.liquid; if (Q && !front) {
+        // Blood: it comes out half way down the blade, runs to the point, hangs there as a drop, falls and pulls the line after it
+        const T = l.t == null ? 99 : l.t, B = (f, o) => at(HILT0[0] + f * (TIP[0] - 6 - HILT0[0]) - o * .573, HILT0[1] + f * (TIP[1] - 6 - HILT0[1]) + o * .819), hw = Math.max(1.35, 9.5 * F.k), edge = Q.way(Q.curve([B(.47, 3), B(.55, 9), B(.64, -2), B(.74, 8), B(.83, 2), B(.92, 1), B(.985, 0), [t[0], t[1] + w * .5]])), side = Q.way(Q.curve([B(.56, -20), B(.62, -14), B(.68, -9), B(.73, 5)])), run = .34 * ss(.05, .5, T) + .66 * ss(.6, 1.15, T);
+        Q.pour(side, 0, side.all * ss(.3, .75, T), hw * .62, { point: 9, rough: .3, seed: 9 }); Q.pour(edge, 0, edge.all * run, s => mix(hw, w * .30, ss(.55, .97, s / edge.all)), { point: 13, rough: .34, seed: 3, r: run < 1 ? hw * 1.75 : 0, long: 3, flat: true });
+        if (run >= 1) Q.disc(t[0], t[1] + w * .3, w * .34, w * .5, S.red);
+        if (l.a < 1) {
+          const n = F.spots().book.tag, toRing = n[1] - t[1], down = Q.way([[t[0], t[1] + w * .3], [t[0], S.vh + 40]]), R = .8 * Math.min(8.8, w * 1.34 * Math.pow(Math.max(1, F.k / .16), .7)), full = ss(1.0, 1.55, T), q = R * Math.pow(full, .6), off = 1.6, hang = q * 3.4, D = T - off, g = 5.2 * toRing, hit = off + Math.sqrt(2 * Math.max(0, toRing - R * 3.4) / g); if (full <= 0) return;
+          if (T < hit) Q.pour(down, 0, D < 0 ? hang : Math.min(toRing, hang + g * D * D / 2), D < 0 ? mix(.4, 1, full) : 1, { r: q, long: D < 0 ? 3.4 : 3.4 + 1.3 * ss(0, .3, D) });
+          else { const e = T - hit, low = toRing + (S.vh + 14 - n[1]) * ss(.28, .95, e); Q.pour(down, 0, low, s => mix(1, w / 2 * ss(-w * 1.6, w * 1.4, s), ss(0, 1, (e * 320 - s * .8) / 45)), { r: e > .28 && low < S.vh + 10 - t[1] ? w * .8 : 0, long: 4.2 }); Q.land(n[0], n[1], e, R, true); }
+          return;
+        }
+        if (l.b <= .02 && tail <= 0) { const down = Q.way([[t[0], t[1] + w * .3], [t[0], S.vh + 20]]); Q.pour(down, 0, down.all, s => w / 2 * ss(-w * 1.6, w * 1.4, s)); return; }
+      }
+      if (front) { const e = Hm(START[0], .995), q = 1 - (d(e, s)) / all; if (head > q) G.ribbon(P, Math.max(tail, q), head, w, 1); } else G.ribbon(l.b > .02 ? G.soft(P, 14) : P, tail, head, w, 1);
     };
 
     /* ---------- where the buttons and their names belong ---------- */

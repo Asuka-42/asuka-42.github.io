@@ -46,7 +46,7 @@
   /* ---------- state of every object ---------- */
   const st = { dawn: 0, warm: 0, pt: [.5, .5], time: 0, seed: 0, wet: -1, quill: 0, wipe: [0, 0, 0, 0], leaves: [], clear: false, boil: { title: 0, face: 0, robe: 0 }, disc: { a: 0, v: 0, up: 0, w: 0, y: 0, rot: 0, size: 1, on: 0 }, cart1: { up: 0, w: 0, y: 0, rot: 0, size: 1, on: 0 }, cart2: { up: 0, w: 0, y: 0, rot: 0, size: 1, on: 0 }, line: { a: 0, drop: 1, b: 0, tail: 0 },
     p: { robe: 0, face: 0, quill: 0, disc: 0, cart1: 0, cart2: 0, title: 0 }, sheet: { on: 0, cover: 0, ink: 0, route: 0, frame: 0, mix: 0, rect: { x: 0, y: 0, w: 1, h: 1 } } };
-  const over = {}; let hov = null, held2 = null, lineA = 0, idle = 0, turnOf = 0, titleHover = 0, ready = false, introT = -1, introOver = false, dirty = 3, playing = false, tS = 0, poke = {}, fpos = 0, bookHover = 0, sweep = -1, face = { x: .5, y: .5, k: 0 };
+  const over = {}; let hov = null, held2 = null, lineA = 0, lineT = 0, beadT = 0, gulp = false, idle = 0, turnOf = 0, titleHover = 0, ready = false, introT = -1, introOver = false, dirty = 3, playing = false, tS = 0, poke = {}, fpos = 0, bookHover = 0, sweep = -1, face = { x: .5, y: .5, k: 0 };
   const near = (v, to, rate, dt) => Math.abs(to - v) < .0008 ? to : v + (to - v) * (1 - Math.exp(-dt * rate));
 
   /* ---------- the record ---------- */
@@ -103,6 +103,7 @@
   const leaves = [];
 
   /* ---------- opening ---------- */
+  const LINE_T = 3.3; if (!window.CALM) doc.classList.add('dripping');      // the button shows its name once the drop has landed
   const PLAY = { cart1: [.7, .95], cart2: [.92, 1.17], disc: [1.14, 1.39], robe: [.5, 1.75], face: [1.45, 1.85], quill: [1.65, 2.0], title: [1.85, 2.85] };
   let hung = false; const hang = () => { hung = true; if (!window.CALM && scrollY < 40) G.fig.wind(2.6); };      // the rope comes in wound up and turns back
   function finishIntro() { if (introOver) return; introOver = true; introT = 99; for (const k in st.p) st.p[k] = 2; st.dawn = 1; if (G && G.tall && !hung) hang(); doc.classList.add('awake'); store.set('seen', '1'); dirty = 3; if (!window.CALM && scrollY < 40 && !(G && G.tall)) [['disc', 900], ['cart1', 1160], ['cart2', 1420], ['book', 1700]].forEach(([k, d]) => setTimeout(() => { if (tS < .1) { poke[k] = 1; if (k === 'book') flutter(2); dirty = 3; } }, 350 + d)); loadFrames(); }
@@ -124,7 +125,9 @@
   /* ---------- scroll ---------- */
   const vh = () => pin.clientHeight || innerHeight; let auto = 0;
   const PACE = .6;                          // speed of the ride after a click on the book: 1 takes 6.4 seconds, .6 takes 10.7
-  const rise = p => 1 - .3 * ss(1.9, 2.1, p) * (1 - ss(2.95, 3.15, p));        // where the walls rise out of the plan it runs another 30 percent slower
+  // The pace of the ride at each point. Until the book faces the reader it runs 1.5 times as fast, and faster still while the red line goes up to the plan;
+  // then it nearly waits while the line is drawn through the plan (see ROUTE); where the walls rise out of the plan it runs 30 percent slower
+  const rise = p => { const [f, q, w] = G.tall ? [1.36, .82, .786] : [1.75, .55, .89]; return (1 + .5 * (1 - ss(f - .3, f, p))) * (1 + .3 * (1 - ss(q - .1, q + .1, p))) * (1 - .3 * ss(1.9, 2.1, p) * (1 - ss(2.95, 3.15, p))) * (1 - w * ss(f, f + .08, p) * (1 - ss(2.02, 2.12, p))); };
   function ride(to) {                       // the camera ride: scrolls by itself, any input takes over
     const y0 = scrollY, y1 = stage.offsetTop + to * vh(); if (window.CALM) { scrollTo(0, y1); return; } const d = 1000 / PACE * clamp(Math.abs(y1 - y0) / vh() * 1.12, 1.2, 6.4), id = ++auto; let u = 0, was = performance.now();
     const stop = () => { auto++; }; ['wheel', 'touchstart', 'keydown'].forEach(n => addEventListener(n, stop, { passive: true, once: true }));
@@ -156,10 +159,13 @@
     // under the pointer the book rises a little and turns a few leaves. Its page stays empty: the plan is drawn only after a click or a scroll
     poke.book = 0; bookHover = near(bookHover, over.book && act ? 1 : 0, 5, dt); if (bookHover > .004) live = true;
     // the pen draws the red line: first to the label, then, once the ride has begun, into the plan
-    if (introOver && lineA < 1) { lineA = window.CALM ? 1 : Math.min(1, lineA + dt / 1.1); live = true; } const writing = lineA > 0 && lineA < 1 ? 1 : 0; st.quill = (Math.sin(st.time * 11) * .014 + Math.sin(st.time * 6.1 + 1) * .012) * writing;
+    // It is a liquid (see scene.js): blood from the sword on upright screens, ink from the pen on wide ones. It falls and becomes the ring of the button; a scroll hurries it
+    if ((introOver || introT > 2.1) && lineA < 1) { lineT = window.CALM ? 9 : lineT + dt * (tS > .02 ? 6 : 1); lineA = Math.min(1, lineT / LINE_T); if (lineT > (G.tall ? 2.3 : 2.45)) doc.classList.remove('dripping'); live = true; } st.line.t = lineT; const writing = lineT > 0 && lineT < .8 ? 1 - lineT / .8 : 0;
+    // on wide screens a small drop runs down the line now and then, into the ring
+    if (act && lineA === 1 && !G.tall && !window.CALM) { beadT += dt; if (beadT > 4.6) beadT = 0; st.line.bead = beadT < .8 ? beadT * beadT / .64 : 0; if (beadT < .95) live = true; const g = beadT > .72 && beadT < 1.2; if (g !== gulp) { gulp = g; $('#t-book').classList.toggle('gulp', g); } } else st.line.bead = 0; st.quill = (Math.sin(st.time * 11) * .014 + Math.sin(st.time * 6.1 + 1) * .012) * writing;
     // scroll stages
     const k = tS, tall = G.tall, eye = tall ? eye0(k) : ss(.06, 1.75, k), lean = tall ? eye : Math.max(eye, .17 * bookHover); const plate = ss(4.55, 5.45, k);
-    sh.on = tall ? ss(.03, .14, k) : Math.max(ss(.03, .14, k), ss(.02, .2, bookHover)); sh.cover = ss(.6, 1, eye); sh.ink = tall ? clamp((k - .62) / .72, 0, 1) : clamp((k - .3) / .85, 0, 1); sh.route = tall ? clamp((k - 1.22) / .68, 0, 1) : clamp((k - .55) / 1.3, 0, 1); const e = lineA < 1 ? lineA : 1; st.line = { a: e * e * (3 - 2 * e), drop: 1 - ss(.05, .3, k), b: tall ? clamp((k - .82) / .42, 0, 1) : ss(.2, .55, k), tail: ss(1.4, 1.95, k) };
+    sh.on = tall ? ss(.03, .14, k) : Math.max(ss(.03, .14, k), ss(.02, .2, bookHover)); sh.cover = ss(.6, 1, eye); sh.ink = tall ? clamp((k - .62) / .72, 0, 1) : clamp((k - .3) / .85, 0, 1); sh.route = routeAt(k, ROUTE[tall ? 'tall' : 'wide']); st.line = { t: lineT, bead: st.line.bead, a: lineA, drop: 1 - ss(.05, .3, k), b: tall ? clamp((k - .82) / .42, 0, 1) : ss(.2, .55, k), tail: ss(1.4, 1.95, k) };
     if (k > .3) st.quill += Math.sin(k * 60) * .012 * (1 - ss(.9, 1.3, k)) * ss(.3, .5, k);
     let f = clamp((k - 2.1) / 2.05, 0, 1); f = f * f * (3 - 2 * f) * .35 + f * .65; const want = f * (NF - 1), still = Math.abs(t - tS) < .002, tgt = still ? Math.round(want) : want; fpos = window.CALM ? (want < 6 ? 0 : want < 50 ? 20 : 63) : near(fpos, tgt, 16, dt); if (Math.abs(fpos - tgt) > .004) live = true; sh.frame = fpos; if (fpos > .02) showFrame(fpos);
     // full view -> plate in the book
@@ -171,12 +177,15 @@
     st.warm = near(st.warm, over.any && act ? 1 : 0, 3, dt); if (st.warm > .002 && st.warm < .998) live = true;
     if (live) dirty = 2; if (dirty > 0) { dirty--; if (!inBook) G.render(st); place(k); }
   }
+  // how far the red line has got through the plan, by scroll position: during the ride it moves at one even speed, four seconds in all
+  const ROUTE = { wide: [[.55, 0], [.838, .087], [1.125, .162], [1.413, .23], [1.7, .303], [1.75, .321], [1.77, .331], [1.79, .345], [1.81, .365], [1.83, .397], [1.87, .495], [1.92, .629], [1.98, .796], [2.03, .947], [2.07, 1]], tall: [[1.22, 0], [1.29, .022], [1.36, .047], [1.4, .07], [1.44, .108], [1.5, .193], [1.62, .373], [1.8, .632], [1.95, .841], [2.03, .963], [2.07, 1]] };
+  const routeAt = (k, R) => { if (k <= R[0][0]) return 0; for (let i = 1; i < R.length; i++) if (k < R[i][0]) return R[i - 1][1] + (R[i][1] - R[i - 1][1]) * (k - R[i - 1][0]) / (R[i][0] - R[i - 1][0]); return 1; };
   const eye0 = k => ss(0, 1.36, k) * .62 + clamp(k / 1.36, 0, 1) * .38;       // upright: the picture follows the finger almost one to one
   function fit() { const w = G.vw, h = G.vh; if (G.tall) { const fw = w * 1.15; return { x: (w - fw) * .42, y: h * .5 - fw * 9 / 32, w: fw, h: fw * 9 / 16 }; } const s = Math.max(w / 16, h / 9); return { x: (w - 16 * s) / 2, y: (h - 9 * s) / 2, w: 16 * s, h: 9 * s }; }
 
   /* ---------- real buttons that follow the picture ---------- */
   function place(k) {
-    const on = k < .42 && introOver; things.style.display = on ? '' : 'none'; doc.classList.toggle('away', k > .12); doc.classList.toggle('stepping', k > 1.75 && k < 4.7); doc.classList.toggle('lit', k > 3.9 && k < 4.75);
+    const on = k < .42 && introOver; things.style.display = on ? '' : 'none'; doc.classList.toggle('away', k > .12); doc.classList.toggle('stepping', k > 2.04 && k < 4.7); doc.classList.toggle('lit', k > 3.9 && k < 4.75);
     if (on && G.tall) { const o = G.fig.spots(), W = pin.clientWidth; for (const id in o) { const q = o[id], e = $('#t-' + id), sp = e.firstElementChild; e.style.transform = `translate(${q.r[0]}px,${q.r[1]}px)` + (q.turn ? ` rotate(${q.turn}rad)` : ''); e.style.width = q.r[2] + 'px'; e.style.height = q.r[3] + 'px'; if (sp && q.tag) { const w = wide[id] || (wide[id] = sp.offsetWidth), x = Math.min(q.tag[0], W + 3 - w); sp.style.left = x - q.r[0] - (id === 'book' ? 9 : 0) + 'px'; sp.style.top = q.tag[1] - q.r[1] + 'px'; sp.classList.remove('cut'); } } }
     else if (on) for (const id in HIT) { const h = HIT[id], a = G.at(h[0], h[1]), b = G.at(h[0] + h[2], h[1] + h[3]), e = $('#t-' + id), q = TAG[id], g = q && (id === 'book' ? G.deskAt(q[0], q[1]) : G.at(q[0], q[1] - (st[id] && st[id].y || 0))), sp = e.firstElementChild; e.style.transform = `translate(${a[0]}px,${a[1]}px)`; e.style.width = b[0] - a[0] + 'px'; e.style.height = b[1] - a[1] + 'px'; if (g) { sp.style.left = g[0] - a[0] - (id === 'book' ? 9 : 0) + 'px'; sp.style.top = g[1] - a[1] + 'px'; if (id !== 'book') { const w = wide[id] || (wide[id] = sp.offsetWidth), x0 = g[0] - (id === 'cart2' ? w * .5 : 9); sp.classList.toggle('cut', x0 < 0 || x0 + w > pin.clientWidth); } } }
     const q = k < 2.1 ? 0 : fpos / (NF - 1), li = $('#steps').children; $('#steps').style.setProperty('--k', clamp(q, 0, 1)); li[0].classList.toggle('on', q < .16); li[1].classList.toggle('on', q >= .16 && q < .82); li[2].classList.toggle('on', q >= .82);

@@ -422,7 +422,7 @@ window.SITE = {
     rows: [
       ['2026 – 2028', { en: 'Duke University', zh: '杜克大学' }, { en: 'MEng, Game Design, Development & Innovation (GDDI)', zh: '游戏设计、开发与创新 (GDDI) 工程硕士' }],
       ['2026.05 – 08', '贝塔游戏', { en: 'Level Design Intern. Built 400+ levels, proposed 10+ card elements, about five of which passed draft review and one went into development.', zh: '关卡策划实习生。累计产出 400+ 关；提出 10+ 个新元素，约 5 个通过草案评审，其中 1 个进入开发。' }],
-      ['2023 – 2026', { en: 'University of Lancashire (UK)', zh: '英国兰开夏大学（University of Lancashire）' }, { en: 'Electronic Engineering', zh: '电子工程' }]
+      ['2023 – 2026', { en: 'University of Lancashire (UK)', zh: '兰开夏大学' }, { en: 'Electronic Engineering', zh: '电子工程' }]
     ],
     skills: ['Unreal Engine 5', 'Unity', 'Blender', 'C#', 'C / C++', 'Lua · Playdate SDK', 'Git', { en: 'Level whiteboxing', zh: '关卡白盒' }, { en: '2D layout sketching', zh: '平面布局草图' }, { en: 'Design docs', zh: '设计文档' }, { en: 'IELTS 7.0', zh: '雅思 7.0' }],
     played: [
