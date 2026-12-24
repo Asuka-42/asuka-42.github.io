@@ -138,13 +138,20 @@
     R.p.style.strokeDashoffset = R.L - l; R.c.forEach((c, i) => c.classList.toggle('in', l >= R.at[i] - 3)); R.tri.style.opacity = l > R.L - 4 ? 1 : 0;
     const live = mods.getBoundingClientRect().bottom < vh + 24; if (!live && mods.classList.contains('live')) W.forEach(w => w.home()); mods.classList.toggle('live', live);      // until the wheel is fully on screen the mouse wheel moves the page
   }
-  addEventListener('scroll', draw, { passive: true }); addEventListener('resize', () => { W.forEach(w => w.place()); frame(); lay(); });
+  // "Parts of me" in the hand of the big headings, with capitals as tall as those of the type it stands for. Painted at three times the size, so the bristles stay fine
+  let hand = null, inked = 0, wrote = false;
+  function sign(anew) {
+    const pre = $('#pre'), fs = parseFloat(getComputedStyle(pre).fontSize), text = t(A.pre); if (!anew && fs === inked) return; inked = fs; pre.innerHTML = `<span class="vh">${esc(text)}</span>`;
+    hand = window.Brush.title(pre, text, { size: fs * .74 * 3, width: 1e5, wrap: false, rot: -1, seed: 5, weight: .185, small: true }); for (const k of ['width', 'height']) hand.canvas.style[k] = parseFloat(hand.canvas.style[k]) / 3 + 'px'; if (wrote || window.CALM || !window.IntersectionObserver) hand.all();
+  }
+  if (window.IntersectionObserver) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && hand) { io.disconnect(); wrote = true; hand.write(1200); } }, { rootMargin: '0px 0px -12% 0px' }); io.observe(tabs); }
+  addEventListener('scroll', draw, { passive: true }); addEventListener('resize', () => { sign(); W.forEach(w => w.place()); frame(); lay(); });
 
   window.Me = {
     words() {
-      hist.innerHTML = A.history.map(h => `<li><h3>${esc(t(h.name))}</h3>${h.rows.map(i => { const r = typeof i === 'number' ? S.resume.rows[i] : i; return `<div class="row"><p class="yr">${esc(t(r[0]))}</p><div><p class="org">${esc(t(r[1]))}</p><p>${esc(t(r[2]))}</p></div></div>`; }).join('')}</li>`).join(''); $('#pre').textContent = t(A.pre); W.forEach(w => w.words()); frame(); lay();
+      hist.innerHTML = A.history.map(h => `<li><h3>${esc(t(h.name))}</h3>${h.rows.map(i => { const r = typeof i === 'number' ? S.resume.rows[i] : i; return `<div class="row"><p class="yr">${esc(t(r[0]))}</p><div><p class="org">${esc(t(r[1]))}</p><p>${esc(t(r[2]))}</p></div></div>`; }).join('')}</li>`).join(''); sign(true); W.forEach(w => w.words()); frame(); lay();
     },
-    refresh() { W.forEach(w => w.place()); frame(); lay(); }, wheels: W, show, get shown() { return shown; }
+    refresh() { sign(); W.forEach(w => w.place()); frame(); lay(); }, wheels: W, show, get shown() { return shown; }
   };
   if (document.fonts) document.fonts.ready.then(() => { frame(); lay(); }); if (window.ResizeObserver) new ResizeObserver(lay).observe(me);
 })();

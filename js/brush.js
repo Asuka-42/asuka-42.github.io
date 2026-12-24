@@ -12,16 +12,16 @@
   function hash(str) { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
 
   // text -> list of strokes in cap-height units
-  function layout(text, r) {
+  function layout(text, r, small) {
     const out = []; let x = 0;
-    const chars = text.toUpperCase().replace(/[\u2018\u2019]/g, "'").normalize('NFD');
+    const chars = (small ? text : text.toUpperCase()).replace(/[\u2018\u2019]/g, "'").normalize('NFD');
     let last = 0;
     for (const ch of chars) {
       if (ch === '\u0301') { out.push([[last + .22, -.15], [last + .50, -.36]]); continue; }
       const g = window.STROKES[ch]; if (!g) continue;
-      const [w, strokes] = g, dy = (r() - .5) * .07, k = .97 + r() * .06, tilt = (r() - .5) * .05;
+      const [w, strokes] = g, dy = (r() - .5) * (small ? .045 : .07), k = .97 + r() * .06, tilt = (r() - .5) * .05;
       for (const s of strokes) out.push(s.map(p => [x + (p[0] * NARROW + (.5 - p[1]) * (.12 + tilt)) * k, p[1] * k + dy]));
-      last = x; x += w * NARROW + (ch === ' ' ? .02 : .235);
+      last = x; x += w * NARROW + (ch === ' ' ? .02 : small ? .185 : .235);
     }
     return { strokes: out, width: Math.max(.1, x - .2) };
   }
@@ -38,7 +38,7 @@
 
   // Build all bristle paths once, then paint any part of them
   function build(text, h, opt) {
-    const r = rng(opt.seed || hash(text)), lay = layout(text, r), w = h * (opt.weight || .20), step = Math.max(2, h * .024), strokes = [];
+    const r = rng(opt.seed || hash(text)), lay = layout(text, r, opt.small), w = h * (opt.weight || .20), step = Math.max(2, h * .024), strokes = [];
     let total = 0;
     for (const s of lay.strokes) {
       const jit = h * .012, p = resample(s.map(q => [q[0] * h + (r() - .5) * jit, q[1] * h + (r() - .5) * jit]), step), n = p.length;
@@ -89,7 +89,7 @@
     opt = opt || {};
     const box = opt.width || el.clientWidth || 600, dpr = Math.min(2, window.devicePixelRatio || 1), rot = (opt.rot == null ? -2 : opt.rot) * Math.PI / 180;
     let h = opt.size || 90, lines = [text];
-    const wide = t => layout(t, () => .5).width;
+    const wide = t => layout(t, () => .5, opt.small).width;
     if (opt.wrap !== false && wide(text) * h > box * .97 && text.includes(' ')) {
       const words = text.split(' '); let best = null;
       for (let i = 1; i < words.length; i++) { const L = [words.slice(0, i).join(' '), words.slice(i).join(' ')], m = Math.max(wide(L[0]), wide(L[1])); if (!best || m < best.m) best = { L, m }; }
