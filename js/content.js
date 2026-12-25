@@ -30,7 +30,7 @@ window.SITE = {
   look: { accent: null, title: '#D7D3C7' },
 
   ui: {
-    mail: { en: 'Email', zh: '邮箱' }, phone: { en: 'Phone', zh: '手机' }, wechat: { en: 'WeChat', zh: '微信' }, copy: { en: 'Copy', zh: '复制' }, copied: { en: 'Copied', zh: '已复制' }, home: { en: 'Home', zh: '首页' }, toHome: { en: 'Back to the homepage', zh: '回到首页' }, work: { en: 'Work', zh: '作品' }, about: { en: 'About me', zh: '关于我' }, resume: { en: 'Résumé', zh: '简历' }, up: { en: 'Previous cover', zh: '上一张' }, down: { en: 'Next cover', zh: '下一张' }, contact: { en: 'Contact', zh: '联系' },
+    mail: { en: 'Email', zh: '邮箱' }, phone: { en: 'Phone', zh: '手机' }, wechat: { en: 'WeChat', zh: '微信' }, copy: { en: 'Copy', zh: '复制' }, copied: { en: 'Copied', zh: '已复制' }, home: { en: 'Home', zh: '首页' }, statsOff: { en: 'This device is no longer counted', zh: '这台设备不再计入访问统计' }, statsOn: { en: 'This device is counted again', zh: '这台设备重新计入访问统计' }, toHome: { en: 'Back to the homepage', zh: '回到首页' }, work: { en: 'Work', zh: '作品' }, about: { en: 'About me', zh: '关于我' }, resume: { en: 'Résumé', zh: '简历' }, up: { en: 'Previous cover', zh: '上一张' }, down: { en: 'Next cover', zh: '下一张' }, contact: { en: 'Contact', zh: '联系' },
     selected: { en: 'Selected work', zh: '精选作品' }, skip: { en: 'Skip intro', zh: '跳过开场' }, other: { en: '中文', zh: 'English' },
     pan: { en: 'Drag sideways to see the whole desk.', zh: '左右拖动，看完整张桌子。' },
     play: { en: 'Play music', zh: '播放音乐' }, stop: { en: 'Stop music', zh: '停止播放' }, mute: { en: 'Mute the music', zh: '静音' }, unmute: { en: 'Music on', zh: '打开音乐' }, projects: { en: 'Projects', zh: '游戏项目' }, playing: { en: 'Playing', zh: '正在播放' },
