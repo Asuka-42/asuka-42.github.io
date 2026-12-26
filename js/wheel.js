@@ -149,6 +149,7 @@
 
   window.Me = {
     words() {
+      const who = $('#myname'); if (who && A.name) who.textContent = t(A.name);
       hist.innerHTML = A.history.map(h => `<li><h3>${esc(t(h.name))}</h3>${h.rows.map(i => { const r = typeof i === 'number' ? S.resume.rows[i] : i; return `<div class="row"><p class="yr">${esc(t(r[0]))}</p><div><p class="org">${esc(t(r[1]))}</p><p>${esc(t(r[2]))}</p></div></div>`; }).join('')}</li>`).join(''); sign(true); W.forEach(w => w.words()); frame(); lay();
     },
     refresh() { sign(); W.forEach(w => w.place()); frame(); lay(); }, wheels: W, show, get shown() { return shown; }

@@ -334,6 +334,8 @@ window.SITE = {
 
   about: {
     title: 'ABOUT ME',
+    // under the heading: the name, in the language of the page only
+    name: { en: 'Tianyu Chen', zh: '陈天雨' },
     // a number is a row of the résumé below (0 and 2 = the two universities, 1 = internship); a list is a row of its own
     history: [
       { name: { en: 'Education', zh: '教育经历' }, rows: [0, 2] },
